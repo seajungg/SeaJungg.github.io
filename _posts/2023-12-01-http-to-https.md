@@ -2,6 +2,8 @@
 layout: post
 title: "이미 구축한 ingress-nginx 환경에 https 인증서 붙이기"
 category: done
+lang: ko
+ref: http-to-https
 ---
 
 요약

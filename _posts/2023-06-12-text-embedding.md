@@ -2,6 +2,8 @@
 layout: post
 title: "산업공학 졸업하고 SKT쇼핑몰 API 만들다가 갑자기 LLM에 입문하게 된 과정"
 category: done
+lang: ko
+ref: text-embedding
 ---
 
 우리 팀장님 피셜.. 회사 만족도의 40%는 연봉이 결정하고, 30%는 업무가, 나머지 30%는 동료가 결정한다 하셨다.

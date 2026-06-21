@@ -2,6 +2,8 @@
 layout: post
 title: "국가법령정보 공동활용 페이지 정보를 빠짐없이 탈탈 털어먹을 꼼수들"
 category: done
+lang: ko
+ref: lawcenter-guide
 ---
 
 ### 현상 파악

@@ -2,6 +2,8 @@
 layout: post
 title: "docker container network 설정하면서 만난 에러들"
 category: done
+lang: ko
+ref: docker-network
 ---
 
 

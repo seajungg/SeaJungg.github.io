@@ -2,6 +2,8 @@
 layout: post
 title: "key가 없을 때 뭘 리턴할까? node-cache, ioredis"
 category: done
+lang: ko
+ref: nodecache
 ---
 
 - '손 닿는 곳에 두고 빠르게 꺼내도록' 저장하는 선택지는 node-cache와 redis 정도중에 고를 수 있다.

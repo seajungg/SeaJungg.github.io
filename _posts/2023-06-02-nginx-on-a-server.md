@@ -2,6 +2,8 @@
 layout: post
 title: "AWS EC2 한 대에 nginx 설정해서 여러 서비스(FastAPI, streamlit) 배포하기"
 category: done
+lang: ko
+ref: nginx-on-a-server
 ---
 
 ### 현상 파악

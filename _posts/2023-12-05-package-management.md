@@ -2,6 +2,8 @@
 layout: post
 title: "python, poetry 환경에서의 package 관리하고 동료 개발자에게 공유하기"
 category: done
+lang: ko
+ref: package-management
 ---
 
 목표

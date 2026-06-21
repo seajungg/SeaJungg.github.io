@@ -5,6 +5,7 @@ entries:
   - title: Here is 
     entries:
       - title: 습관적으로 공부하고 업로드하는 공간.
+        title_en: A space for consistent learning and sharing.
       - title: github repo
         url: https://github.com/SeaJungg
       #- title: "used by <a href='https://riggraz.dev'>riggraz.dev</a> and <a href='https://github.com/riggraz/no-style-please/network/dependents'>many others</a>"

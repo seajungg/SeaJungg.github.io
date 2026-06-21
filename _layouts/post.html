@@ -2,14 +2,104 @@
 layout: default
 ---
 
+{% assign page_lang = page.lang | default: 'ko' %}
+{% assign en_url = "" %}
+{% assign ko_url = page.url %}
+
+{% if page.ref %}
+  {% assign all_trans = site.posts | where: "ref", page.ref %}
+  {% assign en_post = all_trans | where: "lang", "en" | first %}
+  {% assign ko_post = all_trans | where: "lang", "ko" | first %}
+  {% if en_post %}{% assign en_url = en_post.url %}{% endif %}
+  {% if ko_post %}{% assign ko_url = ko_post.url %}{% endif %}
+{% endif %}
+
+<script>
+window.__enUrl = "{{ en_url }}";
+window.__koUrl = "{{ ko_url }}";
+window.__pageLang = "{{ page_lang }}";
+(function() {
+  var preferred = localStorage.getItem('preferredLang') || 'ko';
+  if (preferred === 'en' && window.__pageLang === 'ko') {
+    if (window.__enUrl) { location.replace(window.__enUrl); return; }
+    document.addEventListener('DOMContentLoaded', function() {
+      document.getElementById('no-translation-banner').hidden = false;
+    });
+  }
+  if (preferred === 'ko' && window.__pageLang === 'en' && window.__koUrl) {
+    location.replace(window.__koUrl);
+  }
+})();
+</script>
+
+<div id="no-translation-banner" class="lang-banner" hidden>
+  This content is only available in Korean and has not been translated yet.
+</div>
+
 {%-include back_link.html-%}
 
-<article>
-  <p class="post-meta">
-    <time datetime="{{ page.date }}">{{ page.date | date: site.theme_config.date_format }}</time>
-  </p>
-  
-  <h1>{{ page.title }}</h1>
+<div class="post-wrapper">
+  <article class="post-body">
+    <p class="post-meta">
+      <time class="lang-ko" datetime="{{ page.date }}">{{ page.date | date: "%Y.%m.%d, %Y년의 %W주차" }}</time>
+      <time class="lang-en" datetime="{{ page.date }}" style="display:none">{{ page.date | date: "%Y.%m.%d, Week %W of %Y" }}</time>
+    </p>
 
-  {{ content }}
-</article>
+    <h1>{{ page.title }}</h1>
+
+    {{ content }}
+  </article>
+
+  <aside class="post-toc">
+    <div class="toc-sticky">
+      <div class="toc-title">목차</div>
+      <ul class="toc-list" id="toc-list"></ul>
+    </div>
+  </aside>
+</div>
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+  var article = document.querySelector('.post-body');
+  var tocList = document.getElementById('toc-list');
+
+  if (!article || !tocList) return;
+
+  var headings = article.querySelectorAll('h2, h3');
+  if (headings.length === 0) {
+    document.querySelector('.post-toc').style.display = 'none';
+    return;
+  }
+
+  headings.forEach(function(heading) {
+    if (!heading.id) {
+      heading.id = heading.textContent.trim()
+        .toLowerCase()
+        .replace(/\s+/g, '-')
+        .replace(/[^\w\-가-힣]/g, '');
+    }
+
+    var li = document.createElement('li');
+    li.className = 'toc-' + heading.tagName.toLowerCase();
+    var a = document.createElement('a');
+    a.href = '#' + heading.id;
+    a.textContent = heading.textContent;
+    li.appendChild(a);
+    tocList.appendChild(li);
+  });
+
+  var links = tocList.querySelectorAll('a');
+
+  window.addEventListener('scroll', function() {
+    var scrollPos = window.scrollY + 120;
+    var current = '';
+    headings.forEach(function(heading) {
+      if (heading.offsetTop <= scrollPos) current = heading.id;
+    });
+    links.forEach(function(link) {
+      link.classList.remove('active');
+      if (link.getAttribute('href') === '#' + current) link.classList.add('active');
+    });
+  });
+});
+</script>

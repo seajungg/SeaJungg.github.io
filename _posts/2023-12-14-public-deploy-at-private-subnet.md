@@ -2,6 +2,8 @@
 layout: post
 title: "private subnet에 배포된 EKS ingress-controller가 public subnet에 loadbalancer 만들게 하기"
 category: done
+lang: ko
+ref: public-deploy-at-private-subnet
 ---
 
 ingress-nginx 를 배포할 때, Service에서 아래의 라인을 삭제한다.

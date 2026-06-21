@@ -2,7 +2,9 @@
   {%-for item in include.collection-%}
     <li>
     {%- if item.url -%}
-      <a href="{{ item.url }}">{{ item.title }}</a>
+      <a href="{{ item.url }}"><span class="lang-ko">{{ item.title }}</span>{%- if item.title_en -%}<span class="lang-en" style="display:none">{{ item.title_en }}</span>{%- else -%}<span class="lang-en" style="display:none">{{ item.title }}</span>{%- endif -%}</a>
+    {%- elsif item.title_en -%}
+      <span class="lang-ko">{{ item.title }}</span><span class="lang-en" style="display:none">{{ item.title_en }}</span>
     {%- else -%}
       {{ item.title }}
     {%- endif -%}

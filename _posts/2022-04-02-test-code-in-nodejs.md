@@ -2,6 +2,8 @@
 layout: post
 title: "Node JS 환경에서의 API 테스트 코드 작성 방법"
 category: done
+lang: ko
+ref: test-code-in-nodejs
 ---
 ### 22.04.02~22.05.24
 ### 현상 파악

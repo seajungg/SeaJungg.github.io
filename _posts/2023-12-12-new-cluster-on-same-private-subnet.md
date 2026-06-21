@@ -2,6 +2,8 @@
 layout: post
 title: "기존 private subnet에 새 클러스터 추가하기"
 category: done
+lang: ko
+ref: new-cluster-on-same-private-subnet
 ---
 
 - EKS 클러스터는 태그를 기준으로 본인이 쓸 수 있는 서브넷을 검색한다.

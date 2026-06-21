@@ -2,6 +2,8 @@
 layout: post
 title: "AWS CodeCommit 시작하기"
 category: done
+lang: ko
+ref: start-aws-codecommit
 ---
 
 ### 사용자 만들기

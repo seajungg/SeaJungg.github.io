@@ -2,6 +2,8 @@
 layout: post
 title: "분산 환경에서 express server 트래픽 테스트"
 category: done
+lang: ko
+ref: request-traffic-test
 ---
 
 메시지 서버에 요청을 보내는 메시지 모듈(express server)이 있다.

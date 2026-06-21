@@ -2,6 +2,8 @@
 layout: post
 title: "pip private repository 만들기"
 category: done
+lang: ko
+ref: pypiserver
 ---
 
 준비물

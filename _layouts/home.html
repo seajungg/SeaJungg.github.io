@@ -2,10 +2,8 @@
 layout: default
 ---
 <header>
-  <h1>{{ site.title }}</h1>
-  {%-if site.theme_config.show_description-%}
-    <p>{{ site.description }}</p>
-  {%-endif-%}
+  <h1 class="lang-ko">정세아입니다.</h1>
+  <h1 class="lang-en" style="display:none">Hi, I'm Sea Jung.</h1>
 </header>
 
 {%-include menu_item.html collection=site.data.menu.entries-%}
