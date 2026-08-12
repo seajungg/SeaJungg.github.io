@@ -1,0 +1,179 @@
+<!DOCTYPE html>
+<html lang="ko"><head>
+  <meta charset="utf-8" />
+  <meta http-equiv="X-UA-Compatible" content="IE=edge" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+
+  <title>AWS Linux2 기본 개발환경 구축하기(openssl 업데이트, pyenv설치)</title><!-- Begin Jekyll SEO tag v2.7.1 -->
+<meta name="generator" content="Jekyll v3.9.2" />
+<meta property="og:title" content="AWS Linux2 기본 개발환경 구축하기(openssl 업데이트, pyenv설치)" />
+<meta name="author" content="Sea Jung" />
+<meta property="og:locale" content="ko" />
+<meta name="description" content="스테판쌤이 AWS linux2로 ami 선택하시길래 좋아보여서 따라해봤으나, 구닥다리인 패키지가 한두개가 아니다. 그 중 openssi이 내가 지금 하려는 openai 패키지와 충돌해서 아주 귀찮았다. ... ImportError: urllib3 v2.0 only supports OpenSSL 1.1.1+, currently the &#39;ssl&#39; module is compiled with &#39;OpenSSL 1.0.2k-fips 26 Jan 2017&#39;. ... 1.0.2가 기본으로 설치되어 있는데 1.1.1이 필요하다. 나중에 이 커맨드들을 포함해서 patch manager에 넣든지 나만의 ami를 만들든지 해야겠다." />
+<meta property="og:description" content="스테판쌤이 AWS linux2로 ami 선택하시길래 좋아보여서 따라해봤으나, 구닥다리인 패키지가 한두개가 아니다. 그 중 openssi이 내가 지금 하려는 openai 패키지와 충돌해서 아주 귀찮았다. ... ImportError: urllib3 v2.0 only supports OpenSSL 1.1.1+, currently the &#39;ssl&#39; module is compiled with &#39;OpenSSL 1.0.2k-fips 26 Jan 2017&#39;. ... 1.0.2가 기본으로 설치되어 있는데 1.1.1이 필요하다. 나중에 이 커맨드들을 포함해서 patch manager에 넣든지 나만의 ami를 만들든지 해야겠다." />
+<link rel="canonical" href="http://localhost:4000/aws-linux2.html" />
+<meta property="og:url" content="http://localhost:4000/aws-linux2.html" />
+<meta property="og:site_name" content="정세아입니다." />
+<meta property="og:type" content="article" />
+<meta property="article:published_time" content="2023-07-01T00:00:00+09:00" />
+<meta name="twitter:card" content="summary" />
+<meta property="twitter:title" content="AWS Linux2 기본 개발환경 구축하기(openssl 업데이트, pyenv설치)" />
+<script type="application/ld+json">
+{"@type":"BlogPosting","mainEntityOfPage":{"@type":"WebPage","@id":"http://localhost:4000/aws-linux2.html"},"description":"스테판쌤이 AWS linux2로 ami 선택하시길래 좋아보여서 따라해봤으나, 구닥다리인 패키지가 한두개가 아니다. 그 중 openssi이 내가 지금 하려는 openai 패키지와 충돌해서 아주 귀찮았다. ... ImportError: urllib3 v2.0 only supports OpenSSL 1.1.1+, currently the &#39;ssl&#39; module is compiled with &#39;OpenSSL 1.0.2k-fips 26 Jan 2017&#39;. ... 1.0.2가 기본으로 설치되어 있는데 1.1.1이 필요하다. 나중에 이 커맨드들을 포함해서 patch manager에 넣든지 나만의 ami를 만들든지 해야겠다.","headline":"AWS Linux2 기본 개발환경 구축하기(openssl 업데이트, pyenv설치)","dateModified":"2023-07-01T00:00:00+09:00","datePublished":"2023-07-01T00:00:00+09:00","url":"http://localhost:4000/aws-linux2.html","author":{"@type":"Person","name":"Sea Jung"},"@context":"https://schema.org"}</script>
+<!-- End Jekyll SEO tag -->
+<link type="application/atom+xml" rel="alternate" href="http://localhost:4000/feed.xml" title="정세아입니다." /><link rel="shortcut icon" type="image/x-icon" href="/logo.png" />
+  <link rel="stylesheet" href="/assets/css/main.css" />
+</head><body a="auto">
+    <div class="lang-switcher">
+      <span id="btn-ko" class="lang-btn" onclick="switchLang('ko')">KO</span>
+      <span class="lang-sep">|</span>
+      <span id="btn-en" class="lang-btn" onclick="switchLang('en')">EN</span>
+    </div>
+    <script>
+    (function() {
+      var lang = localStorage.getItem('preferredLang') || 'ko';
+      document.getElementById('btn-' + lang).classList.add('lang-active');
+
+      function applyLangToLists(l) {
+        document.querySelectorAll('.post-list-ko').forEach(function(el) { el.style.display = l === 'ko' ? '' : 'none'; });
+        document.querySelectorAll('.post-list-en').forEach(function(el) { el.style.display = l === 'en' ? '' : 'none'; });
+        document.querySelectorAll('.lang-ko').forEach(function(el) { el.style.display = l === 'ko' ? '' : 'none'; });
+        document.querySelectorAll('.lang-en').forEach(function(el) { el.style.display = l === 'en' ? '' : 'none'; });
+      }
+
+      document.addEventListener('DOMContentLoaded', function() { applyLangToLists(lang); });
+
+      window.switchLang = function(newLang) {
+        localStorage.setItem('preferredLang', newLang);
+        var target = newLang === 'en' ? window.__enUrl : window.__koUrl;
+        if (target) { location.href = target; }
+        else { applyLangToLists(newLang); document.getElementById('btn-ko').classList.toggle('lang-active', newLang === 'ko'); document.getElementById('btn-en').classList.toggle('lang-active', newLang === 'en'); }
+      };
+    })();
+    </script>
+    <main class="page-content" aria-label="Content">
+      <div class="w">
+        
+
+
+
+
+
+<script>
+window.__enUrl = "/aws-linux2-en.html";
+window.__koUrl = "/aws-linux2.html";
+window.__pageLang = "ko";
+(function() {
+  var preferred = localStorage.getItem('preferredLang') || 'ko';
+  if (preferred === 'en' && window.__pageLang === 'ko') {
+    if (window.__enUrl) { location.replace(window.__enUrl); return; }
+    document.addEventListener('DOMContentLoaded', function() {
+      document.getElementById('no-translation-banner').hidden = false;
+    });
+  }
+  if (preferred === 'ko' && window.__pageLang === 'en' && window.__koUrl) {
+    location.replace(window.__koUrl);
+  }
+})();
+</script>
+
+<div id="no-translation-banner" class="lang-banner" hidden>
+  This content is only available in Korean and has not been translated yet.
+</div><a href="/">..</a><div class="post-wrapper">
+  <article class="post-body">
+    <p class="post-meta">
+      <time class="lang-ko" datetime="2023-07-01 00:00:00 +0900">2023.07.01, 2023년의 26주차</time>
+      <time class="lang-en" datetime="2023-07-01 00:00:00 +0900" style="display:none">2023.07.01, Week 26 of 2023</time>
+    </p>
+
+    <h1>AWS Linux2 기본 개발환경 구축하기(openssl 업데이트, pyenv설치)</h1>
+
+    <p>스테판쌤이 AWS linux2로 ami 선택하시길래 좋아보여서 따라해봤으나, 구닥다리인 패키지가 한두개가 아니다.  <br />
+그 중 openssi이 내가 지금 하려는 openai 패키지와 충돌해서 아주 귀찮았다.</p>
+<div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>...
+ImportError: urllib3 v2.0 only supports OpenSSL 1.1.1+, currently the 'ssl' module is compiled with 'OpenSSL 1.0.2k-fips  26 Jan 2017'.
+...
+</code></pre></div></div>
+<p>1.0.2가 기본으로 설치되어 있는데 1.1.1이 필요하다.  <br />
+나중에 이 커맨드들을 포함해서 patch manager에 넣든지 나만의 ami를 만들든지 해야겠다.</p>
+
+<pre><code class="language-cmd">wget https://www.openssl.org/source/openssl-1.1.1u.tar.gz
+tar xzvf openssl-1.1.1u.tar.gz
+cd openssl-1.1.1u
+./config
+make
+sudo make install
+
+openssl version -a
+</code></pre>
+
+<p>파이썬도 버저닝 관리를 똑바로 하기 위해 pyenv를 설치한다.</p>
+<div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>curl -L https://raw.githubusercontent.com/yyuu/pyenv-installer/master/bin/pyenv-installer | bash
+</code></pre></div></div>
+<p>실제 파이썬 설치 커맨드를 실행하려면 개발툴들도 설치를 해줘야 한다.</p>
+<div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>sudo yum groupinstall -y "Development Tools"
+</code></pre></div></div>
+<p>그러고 나서야 아래의 커맨드가 실행이 된다.</p>
+<div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>pyenv install 3.10.12
+</code></pre></div></div>
+
+  </article>
+
+  <aside class="post-toc">
+    <div class="toc-sticky">
+      <div class="toc-title">목차</div>
+      <ul class="toc-list" id="toc-list"></ul>
+    </div>
+  </aside>
+</div>
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+  var article = document.querySelector('.post-body');
+  var tocList = document.getElementById('toc-list');
+
+  if (!article || !tocList) return;
+
+  var headings = article.querySelectorAll('h2, h3');
+  if (headings.length === 0) {
+    document.querySelector('.post-toc').style.display = 'none';
+    return;
+  }
+
+  headings.forEach(function(heading) {
+    if (!heading.id) {
+      heading.id = heading.textContent.trim()
+        .toLowerCase()
+        .replace(/\s+/g, '-')
+        .replace(/[^\w\-가-힣]/g, '');
+    }
+
+    var li = document.createElement('li');
+    li.className = 'toc-' + heading.tagName.toLowerCase();
+    var a = document.createElement('a');
+    a.href = '#' + heading.id;
+    a.textContent = heading.textContent;
+    li.appendChild(a);
+    tocList.appendChild(li);
+  });
+
+  var links = tocList.querySelectorAll('a');
+
+  window.addEventListener('scroll', function() {
+    var scrollPos = window.scrollY + 120;
+    var current = '';
+    headings.forEach(function(heading) {
+      if (heading.offsetTop <= scrollPos) current = heading.id;
+    });
+    links.forEach(function(link) {
+      link.classList.remove('active');
+      if (link.getAttribute('href') === '#' + current) link.classList.add('active');
+    });
+  });
+});
+</script>
+
+      </div>
+    </main>
+  </body>
+</html>

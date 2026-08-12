@@ -1,0 +1,195 @@
+<!DOCTYPE html>
+<html lang="ko"><head>
+  <meta charset="utf-8" />
+  <meta http-equiv="X-UA-Compatible" content="IE=edge" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+
+  <title>AWS EKS에서 발생한 IAM 설정 시행착오 정리</title><!-- Begin Jekyll SEO tag v2.7.1 -->
+<meta name="generator" content="Jekyll v3.9.2" />
+<meta property="og:title" content="AWS EKS에서 발생한 IAM 설정 시행착오 정리" />
+<meta name="author" content="Sea Jung" />
+<meta property="og:locale" content="en_US" />
+<meta name="description" content="EKS를 최초로 구축하고, 볼륨설정과 도메인설정이라는 필수 기능을 붙이면 다음과 같은 역할들이 생성되어 있다. 볼륨설정을 위한 IRSA EKS를 시작할 때 테라폼을 통해 생성했다. Service Role for EKS, EKS Nodegroup 자동으로 생겼다. 오토스케일링 등을 위해 필요한 infra of infra같은 정책이 붙어있다. 노드그룹 (노드 그룹이 두 개면 두 개 역할이 각각 생김) 노드그룹에 권한을 주면 그 노드그룹에 속한 모든 EC2 인스턴스에 적용된다. EKS 작업자 노드는 pod(컨테이너)가 실행되는 곳이다. 각 작업자 노드는 EC2 인스턴스이며 연결된 IAM 역할이 있다. pod가 AWS 서비스에 요청할 때마다(예: Parameter Store에서 매개변수 가져오기) 이 요청은 pod가 상주하는 EC2 인스턴스(EKS 작업자 노드)의 IAM 역할에 연결된 IAM 권한을 사용하여 수행된다. addon-iamserviceaccount eksctl 를 통해 생성했다. 원하는 권한과 쿠버네티스 Service Account 이름을 파라미터로 넘기면, 그 권한으로 이루어진 역할을 만들고 그 서비스계정만 접근할 수 있는 IRSA를 싹 설정해준다." />
+<meta property="og:description" content="EKS를 최초로 구축하고, 볼륨설정과 도메인설정이라는 필수 기능을 붙이면 다음과 같은 역할들이 생성되어 있다. 볼륨설정을 위한 IRSA EKS를 시작할 때 테라폼을 통해 생성했다. Service Role for EKS, EKS Nodegroup 자동으로 생겼다. 오토스케일링 등을 위해 필요한 infra of infra같은 정책이 붙어있다. 노드그룹 (노드 그룹이 두 개면 두 개 역할이 각각 생김) 노드그룹에 권한을 주면 그 노드그룹에 속한 모든 EC2 인스턴스에 적용된다. EKS 작업자 노드는 pod(컨테이너)가 실행되는 곳이다. 각 작업자 노드는 EC2 인스턴스이며 연결된 IAM 역할이 있다. pod가 AWS 서비스에 요청할 때마다(예: Parameter Store에서 매개변수 가져오기) 이 요청은 pod가 상주하는 EC2 인스턴스(EKS 작업자 노드)의 IAM 역할에 연결된 IAM 권한을 사용하여 수행된다. addon-iamserviceaccount eksctl 를 통해 생성했다. 원하는 권한과 쿠버네티스 Service Account 이름을 파라미터로 넘기면, 그 권한으로 이루어진 역할을 만들고 그 서비스계정만 접근할 수 있는 IRSA를 싹 설정해준다." />
+<link rel="canonical" href="http://localhost:4000/eks-iam.html" />
+<meta property="og:url" content="http://localhost:4000/eks-iam.html" />
+<meta property="og:site_name" content="정세아입니다." />
+<meta property="og:type" content="article" />
+<meta property="article:published_time" content="2023-11-06T00:00:00+09:00" />
+<meta name="twitter:card" content="summary" />
+<meta property="twitter:title" content="AWS EKS에서 발생한 IAM 설정 시행착오 정리" />
+<script type="application/ld+json">
+{"@type":"BlogPosting","mainEntityOfPage":{"@type":"WebPage","@id":"http://localhost:4000/eks-iam.html"},"description":"EKS를 최초로 구축하고, 볼륨설정과 도메인설정이라는 필수 기능을 붙이면 다음과 같은 역할들이 생성되어 있다. 볼륨설정을 위한 IRSA EKS를 시작할 때 테라폼을 통해 생성했다. Service Role for EKS, EKS Nodegroup 자동으로 생겼다. 오토스케일링 등을 위해 필요한 infra of infra같은 정책이 붙어있다. 노드그룹 (노드 그룹이 두 개면 두 개 역할이 각각 생김) 노드그룹에 권한을 주면 그 노드그룹에 속한 모든 EC2 인스턴스에 적용된다. EKS 작업자 노드는 pod(컨테이너)가 실행되는 곳이다. 각 작업자 노드는 EC2 인스턴스이며 연결된 IAM 역할이 있다. pod가 AWS 서비스에 요청할 때마다(예: Parameter Store에서 매개변수 가져오기) 이 요청은 pod가 상주하는 EC2 인스턴스(EKS 작업자 노드)의 IAM 역할에 연결된 IAM 권한을 사용하여 수행된다. addon-iamserviceaccount eksctl 를 통해 생성했다. 원하는 권한과 쿠버네티스 Service Account 이름을 파라미터로 넘기면, 그 권한으로 이루어진 역할을 만들고 그 서비스계정만 접근할 수 있는 IRSA를 싹 설정해준다.","headline":"AWS EKS에서 발생한 IAM 설정 시행착오 정리","dateModified":"2023-11-06T00:00:00+09:00","datePublished":"2023-11-06T00:00:00+09:00","url":"http://localhost:4000/eks-iam.html","author":{"@type":"Person","name":"Sea Jung"},"@context":"https://schema.org"}</script>
+<!-- End Jekyll SEO tag -->
+<link type="application/atom+xml" rel="alternate" href="http://localhost:4000/feed.xml" title="정세아입니다." /><link rel="shortcut icon" type="image/x-icon" href="/logo.png" />
+  <link rel="stylesheet" href="/assets/css/main.css" />
+</head><body a="auto">
+    <div class="lang-switcher">
+      <span id="btn-ko" class="lang-btn" onclick="switchLang('ko')">KO</span>
+      <span class="lang-sep">|</span>
+      <span id="btn-en" class="lang-btn" onclick="switchLang('en')">EN</span>
+    </div>
+    <script>
+    (function() {
+      var lang = localStorage.getItem('preferredLang') || 'ko';
+      document.getElementById('btn-' + lang).classList.add('lang-active');
+
+      function applyLangToLists(l) {
+        document.querySelectorAll('.post-list-ko').forEach(function(el) { el.style.display = l === 'ko' ? '' : 'none'; });
+        document.querySelectorAll('.post-list-en').forEach(function(el) { el.style.display = l === 'en' ? '' : 'none'; });
+        document.querySelectorAll('.lang-ko').forEach(function(el) { el.style.display = l === 'ko' ? '' : 'none'; });
+        document.querySelectorAll('.lang-en').forEach(function(el) { el.style.display = l === 'en' ? '' : 'none'; });
+      }
+
+      document.addEventListener('DOMContentLoaded', function() { applyLangToLists(lang); });
+
+      window.switchLang = function(newLang) {
+        localStorage.setItem('preferredLang', newLang);
+        var target = newLang === 'en' ? window.__enUrl : window.__koUrl;
+        if (target) { location.href = target; }
+        else { applyLangToLists(newLang); document.getElementById('btn-ko').classList.toggle('lang-active', newLang === 'ko'); document.getElementById('btn-en').classList.toggle('lang-active', newLang === 'en'); }
+      };
+    })();
+    </script>
+    <main class="page-content" aria-label="Content">
+      <div class="w">
+        
+
+
+
+
+
+<script>
+window.__enUrl = "";
+window.__koUrl = "/eks-iam.html";
+window.__pageLang = "ko";
+(function() {
+  var preferred = localStorage.getItem('preferredLang') || 'ko';
+  if (preferred === 'en' && window.__pageLang === 'ko') {
+    if (window.__enUrl) { location.replace(window.__enUrl); return; }
+    document.addEventListener('DOMContentLoaded', function() {
+      document.getElementById('no-translation-banner').hidden = false;
+    });
+  }
+  if (preferred === 'ko' && window.__pageLang === 'en' && window.__koUrl) {
+    location.replace(window.__koUrl);
+  }
+})();
+</script>
+
+<div id="no-translation-banner" class="lang-banner" hidden>
+  This content is only available in Korean and has not been translated yet.
+</div><a href="/">..</a><div class="post-wrapper">
+  <article class="post-body">
+    <p class="post-meta">
+      <time class="lang-ko" datetime="2023-11-06 00:00:00 +0900">2023.11.06, 2023년의 45주차</time>
+      <time class="lang-en" datetime="2023-11-06 00:00:00 +0900" style="display:none">2023.11.06, Week 45 of 2023</time>
+    </p>
+
+    <h1>AWS EKS에서 발생한 IAM 설정 시행착오 정리</h1>
+
+    <p>EKS를 최초로 구축하고, 볼륨설정과 도메인설정이라는 필수 기능을 붙이면 다음과 같은 역할들이 생성되어 있다.  <br />
+<img src="image-6.png" alt="Alt text" />   <br />
+<img src="image-7.png" alt="Alt text" /></p>
+<ul>
+  <li>볼륨설정을 위한 IRSA
+    <ul>
+      <li>EKS를 시작할 때 테라폼을 통해 생성했다.</li>
+    </ul>
+  </li>
+  <li>Service Role for EKS, EKS Nodegroup
+    <ul>
+      <li>자동으로 생겼다. 오토스케일링 등을 위해 필요한 infra of infra같은 정책이 붙어있다.</li>
+    </ul>
+  </li>
+  <li>노드그룹 (노드 그룹이 두 개면 두 개 역할이 각각 생김)
+    <ul>
+      <li>노드그룹에 권한을 주면 그 노드그룹에 속한 모든 EC2 인스턴스에 적용된다.</li>
+      <li>EKS 작업자 노드는 pod(컨테이너)가 실행되는 곳이다.</li>
+      <li>각 작업자 노드는 EC2 인스턴스이며 연결된 IAM 역할이 있다.</li>
+      <li>pod가 AWS 서비스에 요청할 때마다(예: Parameter Store에서 매개변수 가져오기) 이 요청은 pod가 상주하는 EC2 인스턴스(EKS 작업자 노드)의 IAM 역할에 연결된 IAM 권한을 사용하여 수행된다.</li>
+    </ul>
+  </li>
+  <li>addon-iamserviceaccount
+    <ul>
+      <li>eksctl 를 통해 생성했다.</li>
+      <li>원하는 권한과 쿠버네티스 Service Account 이름을 파라미터로 넘기면, 그 권한으로 이루어진 역할을 만들고 그 서비스계정만 접근할 수 있는 IRSA를 싹 설정해준다.</li>
+    </ul>
+  </li>
+</ul>
+
+<h2 id="가설">가설</h2>
+<p>그래서, 노드그룹 한 쪽에만 ssm 관련 롤을 주면, 운좋게 파드가 그 노드그룹에 배치될 때만 정상 작동한다.
+<img src="image-3.png" alt="Alt text" />
+<img src="image-1.png" alt="Alt text" />
+<img src="image.png" alt="Alt text" /></p>
+
+<p>2그룹이 가지고 있던 정책은 다음과 같다. Describe만 되고 Get 이 안되는 상황.
+<img src="image-4.png" alt="Alt text" /></p>
+
+<p>반면 1그룹은 다음과 같이 ReadOnly로 가지고 있어 모든 read관련 액션에 접근이 된다.
+<img src="image-5.png" alt="Alt text" /></p>
+
+<h2 id="결과">결과</h2>
+<p>두 노드 모두에서 잘 작동한다.</p>
+
+  </article>
+
+  <aside class="post-toc">
+    <div class="toc-sticky">
+      <div class="toc-title">목차</div>
+      <ul class="toc-list" id="toc-list"></ul>
+    </div>
+  </aside>
+</div>
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+  var article = document.querySelector('.post-body');
+  var tocList = document.getElementById('toc-list');
+
+  if (!article || !tocList) return;
+
+  var headings = article.querySelectorAll('h2, h3');
+  if (headings.length === 0) {
+    document.querySelector('.post-toc').style.display = 'none';
+    return;
+  }
+
+  headings.forEach(function(heading) {
+    if (!heading.id) {
+      heading.id = heading.textContent.trim()
+        .toLowerCase()
+        .replace(/\s+/g, '-')
+        .replace(/[^\w\-가-힣]/g, '');
+    }
+
+    var li = document.createElement('li');
+    li.className = 'toc-' + heading.tagName.toLowerCase();
+    var a = document.createElement('a');
+    a.href = '#' + heading.id;
+    a.textContent = heading.textContent;
+    li.appendChild(a);
+    tocList.appendChild(li);
+  });
+
+  var links = tocList.querySelectorAll('a');
+
+  window.addEventListener('scroll', function() {
+    var scrollPos = window.scrollY + 120;
+    var current = '';
+    headings.forEach(function(heading) {
+      if (heading.offsetTop <= scrollPos) current = heading.id;
+    });
+    links.forEach(function(link) {
+      link.classList.remove('active');
+      if (link.getAttribute('href') === '#' + current) link.classList.add('active');
+    });
+  });
+});
+</script>
+
+      </div>
+    </main>
+  </body>
+</html>

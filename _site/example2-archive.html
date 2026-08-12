@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en"><head>
+<html lang="ko"><head>
   <meta charset="utf-8" />
   <meta http-equiv="X-UA-Compatible" content="IE=edge" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
@@ -17,20 +17,47 @@
 <meta name="twitter:card" content="summary" />
 <meta property="twitter:title" content="All posts of category ‘example2’" />
 <script type="application/ld+json">
-{"url":"http://localhost:4000/example2-archive","headline":"All posts of category ‘example2’","author":{"@type":"Person","name":"Sea Jung"},"description":"겸손하게 채워가기","@type":"WebPage","@context":"https://schema.org"}</script>
+{"@type":"WebPage","description":"겸손하게 채워가기","headline":"All posts of category ‘example2’","url":"http://localhost:4000/example2-archive","author":{"@type":"Person","name":"Sea Jung"},"@context":"https://schema.org"}</script>
 <!-- End Jekyll SEO tag -->
 <link type="application/atom+xml" rel="alternate" href="http://localhost:4000/feed.xml" title="정세아입니다." /><link rel="shortcut icon" type="image/x-icon" href="/logo.png" />
   <link rel="stylesheet" href="/assets/css/main.css" />
 </head><body a="auto">
+    <div class="lang-switcher">
+      <span id="btn-ko" class="lang-btn" onclick="switchLang('ko')">KO</span>
+      <span class="lang-sep">|</span>
+      <span id="btn-en" class="lang-btn" onclick="switchLang('en')">EN</span>
+    </div>
+    <script>
+    (function() {
+      var lang = localStorage.getItem('preferredLang') || 'ko';
+      document.getElementById('btn-' + lang).classList.add('lang-active');
+
+      function applyLangToLists(l) {
+        document.querySelectorAll('.post-list-ko').forEach(function(el) { el.style.display = l === 'ko' ? '' : 'none'; });
+        document.querySelectorAll('.post-list-en').forEach(function(el) { el.style.display = l === 'en' ? '' : 'none'; });
+        document.querySelectorAll('.lang-ko').forEach(function(el) { el.style.display = l === 'ko' ? '' : 'none'; });
+        document.querySelectorAll('.lang-en').forEach(function(el) { el.style.display = l === 'en' ? '' : 'none'; });
+      }
+
+      document.addEventListener('DOMContentLoaded', function() { applyLangToLists(lang); });
+
+      window.switchLang = function(newLang) {
+        localStorage.setItem('preferredLang', newLang);
+        var target = newLang === 'en' ? window.__enUrl : window.__koUrl;
+        if (target) { location.href = target; }
+        else { applyLangToLists(newLang); document.getElementById('btn-ko').classList.toggle('lang-active', newLang === 'ko'); document.getElementById('btn-en').classList.toggle('lang-active', newLang === 'en'); }
+      };
+    })();
+    </script>
     <main class="page-content" aria-label="Content">
       <div class="w">
-        <a href="/">..</a><h1>All posts of category 'example2'</h1><ul><li>
-          <span>2020.07.09, 2020년의 27주차</span>
+        <a href="/">..</a><h1>All posts of category 'example2'</h1><ul class="post-list-ko"><li>
+          <span class="lang-ko">2020.07.09, 2020년의 27주차</span><span class="lang-en" style="display:none">2020.07.09, Week 27 of 2020</span>
           <a href="/post-example-with-headings-and-toc.html">post example with headings and toc</a>
         </li><li>
-          <span>2020.07.08, 2020년의 27주차</span>
+          <span class="lang-ko">2020.07.08, 2020년의 27주차</span><span class="lang-en" style="display:none">2020.07.08, Week 27 of 2020</span>
           <a href="/language-tests.html">language tests</a>
-        </li></ul>
+        </li></ul><p class="post-list-en no-en-notice" style="display:none">There are 2 postsavailable in Korean only.</p>
       </div>
     </main>
   </body>

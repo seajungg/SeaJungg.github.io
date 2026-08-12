@@ -1,239 +1,660 @@
-<?xml version="1.0" encoding="utf-8"?><feed xmlns="http://www.w3.org/2005/Atom" ><generator uri="https://jekyllrb.com/" version="3.9.2">Jekyll</generator><link href="http://localhost:4000/feed.xml" rel="self" type="application/atom+xml" /><link href="http://localhost:4000/" rel="alternate" type="text/html" /><updated>2022-04-04T23:09:53+09:00</updated><id>http://localhost:4000/feed.xml</id><title type="html">정세아입니다.</title><subtitle>겸손하게 채워가기
-</subtitle><author><name>Sea Jung</name></author><entry><title type="html">방어코드는 어디까지 적용해야 할까?</title><link href="http://localhost:4000/code-for-just-in-case.html" rel="alternate" type="text/html" title="방어코드는 어디까지 적용해야 할까?" /><published>2022-04-04T00:00:00+09:00</published><updated>2022-04-04T00:00:00+09:00</updated><id>http://localhost:4000/code-for-just-in-case</id><content type="html" xml:base="http://localhost:4000/code-for-just-in-case.html"></content><author><name>Sea Jung</name></author><category term="toDo" /><summary type="html"></summary></entry><entry><title type="html">맥에서의 VPN 처리 방법</title><link href="http://localhost:4000/what-is-vpn.html" rel="alternate" type="text/html" title="맥에서의 VPN 처리 방법" /><published>2022-04-02T00:00:00+09:00</published><updated>2022-04-02T00:00:00+09:00</updated><id>http://localhost:4000/what-is-vpn</id><content type="html" xml:base="http://localhost:4000/what-is-vpn.html"></content><author><name>Sea Jung</name></author><category term="toDo" /><summary type="html"></summary></entry><entry><title type="html">Node JS 환경에서의 API 테스트 코드 작성 방법</title><link href="http://localhost:4000/test-code-in-nodejs.html" rel="alternate" type="text/html" title="Node JS 환경에서의 API 테스트 코드 작성 방법" /><published>2022-04-02T00:00:00+09:00</published><updated>2022-04-02T00:00:00+09:00</updated><id>http://localhost:4000/test-code-in-nodejs</id><content type="html" xml:base="http://localhost:4000/test-code-in-nodejs.html">&lt;h3 id=&quot;현상-파악&quot;&gt;현상 파악&lt;/h3&gt;
+<?xml version="1.0" encoding="utf-8"?><feed xmlns="http://www.w3.org/2005/Atom" ><generator uri="https://jekyllrb.com/" version="3.9.2">Jekyll</generator><link href="http://localhost:4000/feed.xml" rel="self" type="application/atom+xml" /><link href="http://localhost:4000/" rel="alternate" type="text/html" /><updated>2026-06-21T14:05:29+09:00</updated><id>http://localhost:4000/feed.xml</id><title type="html">정세아입니다.</title><subtitle>겸손하게 채워가기
+</subtitle><author><name>Sea Jung</name></author><entry><title type="html">Istio 1.29 → 1.30 Breaking Change: Sidecar Proxy Service Selection</title><link href="http://localhost:4000/istio-29-30-routing.html" rel="alternate" type="text/html" title="Istio 1.29 → 1.30 Breaking Change: Sidecar Proxy Service Selection" /><published>2026-06-21T00:00:00+09:00</published><updated>2026-06-21T00:00:00+09:00</updated><id>http://localhost:4000/istio-29-30-routing</id><content type="html" xml:base="http://localhost:4000/istio-29-30-routing.html">&lt;h2 id=&quot;배경&quot;&gt;배경&lt;/h2&gt;
 
-&lt;blockquote&gt;
-  &lt;p&gt;api 테스트의 시간적 비용이 너무 크다.&lt;/p&gt;
-  &lt;ul&gt;
-    &lt;li&gt;api의 기본적인 I/O 맞추는 게 의외로 너무너무 오래 걸렸다.고작 오타 하나, NULL처리 미숙으로 인해, 열다섯 개쯤 되는 필수값을 프론트 화면에서 일일이 넣어서 한 번 더 post request를 날려야만 테스트가 된다.&lt;br /&gt;(등록-수정-put요청-앗!-등록…)&lt;/li&gt;
-    &lt;li&gt;DB데이터 재정리 시간이 너무 길다. DB를 정리하느니 그냥 처음부터 하는 게 빠를 정도(너무나도 귀찮아진다.) DB에 의존하는 CRUD api인데 자동 롤백 기능을 만들지 않았었다.&lt;/li&gt;
-  &lt;/ul&gt;
-&lt;/blockquote&gt;
+&lt;p&gt;Istio 1.30에서 같은 hostname이 여러 namespace에 존재할 때 sidecar proxy가 어떤 서비스를 선택하는지 기준이 바뀌었다.&lt;/p&gt;
 
-&lt;h3 id=&quot;개선-목표&quot;&gt;개선 목표&lt;/h3&gt;
 &lt;ul&gt;
-  &lt;li&gt;프론트 화면 없이도, Test-case가 알아보기 쉽게 정리될 수 있는 테스트 환경 만들기.&lt;/li&gt;
-  &lt;li&gt;기본적인 예외field 때문에 소요되는 프론트엔드 팀과의 커뮤니케이션 시간 단축하기.(NULL, 공백, default값과 같이.. 돌발적이지만 식상한 것들.)&lt;/li&gt;
-  &lt;li&gt;api를 3개 이상 만들어야 하는 프로젝트에서, 각 api간 독립성이 보장된 테스트 환경 만들기.&lt;/li&gt;
+  &lt;li&gt;&lt;strong&gt;1.29&lt;/strong&gt;: 알파벳순으로 첫 번째 namespace 선택&lt;/li&gt;
+  &lt;li&gt;&lt;strong&gt;1.30&lt;/strong&gt;: Kubernetes Service 우선, 없으면 가장 오래된 ServiceEntry 선택&lt;/li&gt;
 &lt;/ul&gt;
 
-&lt;h3 id=&quot;해결-방안&quot;&gt;해결 방안&lt;/h3&gt;
-&lt;ul&gt;
-  &lt;li&gt;Mocha test : Node.js 의 함수 테스트 프레임워크. 인턴 후배님이 사용하셔서 알게 됨.&lt;/li&gt;
-  &lt;li&gt;super test : Mocha 위에서 돌아가는, API 단위의 테스트. 익스프레스 서버를 구동시켜서 실제 요청 후 결과를 검증한다. 역시 내가 뭔가 필요하다 싶으면 이미 세상에 있다. 무작정 request 보내고 response를 log에서 찾던 나의 시간들 안녕..&lt;/li&gt;
-&lt;/ul&gt;</content><author><name>Sea Jung</name></author><category term="inProgress" /><summary type="html">현상 파악</summary></entry><entry><title type="html">Post Example With Hr</title><link href="http://localhost:4000/hr-example.html" rel="alternate" type="text/html" title="Post Example With Hr" /><published>2020-07-09T00:00:00+09:00</published><updated>2020-07-09T00:00:00+09:00</updated><id>http://localhost:4000/hr%20example</id><content type="html" xml:base="http://localhost:4000/hr-example.html">&lt;p&gt;Lorem ipsum&lt;sup id=&quot;fnref:1&quot; role=&quot;doc-noteref&quot;&gt;&lt;a href=&quot;#fn:1&quot; class=&quot;footnote&quot; rel=&quot;footnote&quot;&gt;1&lt;/a&gt;&lt;/sup&gt; dolor sit amet, consectetur adipiscing elit. Pellentesque vel lacinia neque. Praesent nulla quam, ullamcorper in sollicitudin ac, molestie sed justo. Cras aliquam, sapien id consectetur accumsan, augue magna faucibus ex, ut ultricies turpis tortor vel ante. In at rutrum tellus. Nullam vestibulum metus eu purus malesuada, volutpat mattis leo facilisis. Sed consectetur, nisl et semper laoreet, velit augue congue nunc, eget eleifend odio erat eu sapien. Phasellus dictum efficitur dapibus. Morbi porta lacinia tincidunt. Nam aliquet est mi, nec lacinia ipsum elementum sed. Nam feugiat ipsum tortor, et pretium purus sollicitudin et.&lt;/p&gt;
+&lt;p&gt;증상이 &lt;strong&gt;에러 없이 트래픽이 silently 오라우팅&lt;/strong&gt;되는 형태라 운영 중에 발견하기 어렵다.
+이 글에서는 kind 클러스터로 두 버전의 동작 차이를 직접 재현해본다.&lt;/p&gt;
 
 &lt;hr /&gt;
 
-&lt;p&gt;Mauris viverra dictum ultricies&lt;sup id=&quot;fnref:2&quot; role=&quot;doc-noteref&quot;&gt;&lt;a href=&quot;#fn:2&quot; class=&quot;footnote&quot; rel=&quot;footnote&quot;&gt;2&lt;/a&gt;&lt;/sup&gt;. Vestibulum&lt;sup id=&quot;fnref:3&quot; role=&quot;doc-noteref&quot;&gt;&lt;a href=&quot;#fn:3&quot; class=&quot;footnote&quot; rel=&quot;footnote&quot;&gt;3&lt;/a&gt;&lt;/sup&gt; quis ipsum euismod, facilisis metus sed, varius ipsum. Donec scelerisque lacus libero, eu dignissim sem venenatis at. Nunc a egestas tortor, sed feugiat leo. Vestibulum porta tincidunt tellus, vitae ornare tortor. Pellentesque habitant morbi tristique senectus et netus et malesuada fames ac turpis egestas. Sed nunc neque, tempor in iaculis non, faucibus et metus. Etiam id nisl ut lorem gravida euismod.&lt;/p&gt;
-
-&lt;p&gt;Fusce non velit cursus ligula mattis convallis vel at metus. Sed pharetra tellus massa, non elementum eros vulputate non. Suspendisse potenti. Quisque arcu felis, laoreet vel accumsan sit amet, fermentum at nunc. Sed massa quam, auctor in eros quis, porttitor tincidunt orci. Nulla convallis id sapien ornare viverra. Cras nec est lacinia ligula porta tincidunt. Nam a est eget ligula pellentesque posuere. Maecenas quis enim ac risus accumsan scelerisque. Aliquam vitae libero sapien. Etiam convallis, metus nec suscipit condimentum, quam massa congue velit, sit amet sollicitudin nisi tortor a lectus. Cras a arcu enim. Suspendisse hendrerit euismod est ac gravida. Donec vitae elit tristique, suscipit eros at, aliquam augue. In ac faucibus dui. Sed tempor lacus tristique elit sagittis, vitae tempor massa convallis.&lt;/p&gt;
-
-&lt;hr data-content=&quot;discussions&quot; /&gt;
-
-&lt;p&gt;This article has been discussed here:&lt;/p&gt;
-&lt;ul&gt;
-  &lt;li&gt;&lt;a href=&quot;#&quot;&gt;lobste.rs&lt;/a&gt;&lt;/li&gt;
-  &lt;li&gt;&lt;a href=&quot;#&quot;&gt;/r/webdev&lt;/a&gt;&lt;/li&gt;
-&lt;/ul&gt;
-
-&lt;p&gt;Feel free to reach out at my email to leave feedback and talk about the article.&lt;/p&gt;
-
-&lt;hr data-content=&quot;footnotes&quot; /&gt;
-
-&lt;div class=&quot;footnotes&quot; role=&quot;doc-endnotes&quot;&gt;
-  &lt;ol&gt;
-    &lt;li id=&quot;fn:1&quot; role=&quot;doc-endnote&quot;&gt;
-      &lt;p&gt;Okay here I should put something about “ipsum”. &lt;a href=&quot;#fnref:1&quot; class=&quot;reversefootnote&quot; role=&quot;doc-backlink&quot;&gt;&amp;#8617;&lt;/a&gt;&lt;/p&gt;
-    &lt;/li&gt;
-    &lt;li id=&quot;fn:2&quot; role=&quot;doc-endnote&quot;&gt;
-      &lt;p&gt;same goes for this. &lt;a href=&quot;#fnref:2&quot; class=&quot;reversefootnote&quot; role=&quot;doc-backlink&quot;&gt;&amp;#8617;&lt;/a&gt;&lt;/p&gt;
-    &lt;/li&gt;
-    &lt;li id=&quot;fn:3&quot; role=&quot;doc-endnote&quot;&gt;
-      &lt;p&gt;I studied latin in high school but im not able to translate &lt;em&gt;anything&lt;/em&gt;! By the way this is a longer footnote and i think it is still pretty cool, even prettier than shortier ones even though it does not say anything useful but whatever. &lt;a href=&quot;#fnref:3&quot; class=&quot;reversefootnote&quot; role=&quot;doc-backlink&quot;&gt;&amp;#8617;&lt;/a&gt;&lt;/p&gt;
-    &lt;/li&gt;
-  &lt;/ol&gt;
-&lt;/div&gt;</content><author><name>Sea Jung</name></author><summary type="html">Lorem ipsum1 dolor sit amet, consectetur adipiscing elit. Pellentesque vel lacinia neque. Praesent nulla quam, ullamcorper in sollicitudin ac, molestie sed justo. Cras aliquam, sapien id consectetur accumsan, augue magna faucibus ex, ut ultricies turpis tortor vel ante. In at rutrum tellus. Nullam vestibulum metus eu purus malesuada, volutpat mattis leo facilisis. Sed consectetur, nisl et semper laoreet, velit augue congue nunc, eget eleifend odio erat eu sapien. Phasellus dictum efficitur dapibus. Morbi porta lacinia tincidunt. Nam aliquet est mi, nec lacinia ipsum elementum sed. Nam feugiat ipsum tortor, et pretium purus sollicitudin et. Okay here I should put something about “ipsum”. &amp;#8617;</summary></entry><entry><title type="html">Post Example With Headings And Toc</title><link href="http://localhost:4000/post-example-with-headings-and-toc.html" rel="alternate" type="text/html" title="Post Example With Headings And Toc" /><published>2020-07-09T00:00:00+09:00</published><updated>2020-07-09T00:00:00+09:00</updated><id>http://localhost:4000/post-example-with-headings-and-toc</id><content type="html" xml:base="http://localhost:4000/post-example-with-headings-and-toc.html">&lt;p&gt;Mauris viverra dictum ultricies. Vestibulum quis ipsum euismod, facilisis metus sed, varius ipsum. Donec scelerisque lacus libero, eu dignissim sem venenatis at. Nunc a egestas tortor, sed feugiat leo.&lt;/p&gt;
-
-&lt;h2 id=&quot;table-of-contents&quot;&gt;Table of contents&lt;/h2&gt;
-&lt;ul&gt;
-  &lt;li&gt;&lt;a href=&quot;#table-of-contents&quot;&gt;Table of contents&lt;/a&gt;&lt;/li&gt;
-  &lt;li&gt;&lt;a href=&quot;#the-start&quot;&gt;The start&lt;/a&gt;&lt;/li&gt;
-  &lt;li&gt;&lt;a href=&quot;#the-middle&quot;&gt;The middle&lt;/a&gt;&lt;/li&gt;
-  &lt;li&gt;&lt;a href=&quot;#the-end&quot;&gt;The end&lt;/a&gt;&lt;/li&gt;
-&lt;/ul&gt;
-
-&lt;p&gt;Mauris viverra dictum ultricies. Vestibulum quis ipsum euismod, facilisis metus sed, varius ipsum. Donec scelerisque lacus libero, eu dignissim sem venenatis at. Nunc a egestas tortor, sed feugiat leo. Vestibulum porta tincidunt tellus, vitae ornare tortor. Pellentesque habitant morbi tristique senectus et netus et malesuada fames ac turpis egestas. Sed nunc neque, tempor in iaculis non, faucibus et metus. Etiam id nisl ut lorem gravida euismod.&lt;/p&gt;
-
-&lt;h2 id=&quot;the-start&quot;&gt;&lt;a href=&quot;#the-start&quot;&gt;The start&lt;/a&gt;&lt;/h2&gt;
-
-&lt;p&gt;Fusce non velit cursus ligula mattis convallis vel at metus. Sed pharetra tellus massa, non elementum eros vulputate non. Suspendisse potenti. Quisque arcu felis, laoreet vel accumsan sit amet, fermentum at nunc. Sed massa quam, auctor in eros quis, porttitor tincidunt orci. Nulla convallis id sapien ornare viverra. Cras nec est lacinia ligula porta tincidunt. Nam a est eget ligula pellentesque posuere. Maecenas quis enim ac risus accumsan scelerisque. Aliquam vitae libero sapien. Etiam convallis, metus nec suscipit condimentum, quam massa congue velit, sit amet sollicitudin nisi tortor a lectus. Cras a arcu enim. Suspendisse hendrerit euismod est ac gravida. Donec vitae elit tristique, suscipit eros at, aliquam augue. In ac faucibus dui. Sed tempor lacus tristique elit sagittis, vitae tempor massa convallis.&lt;/p&gt;
-
-&lt;h2 id=&quot;the-middle&quot;&gt;&lt;a href=&quot;#the-middle&quot;&gt;The middle&lt;/a&gt;&lt;/h2&gt;
-
-&lt;p&gt;Proin quis velit et eros auctor laoreet. Aenean eget nibh odio. Suspendisse mollis enim pretium, fermentum urna vitae, egestas purus. Donec convallis tincidunt purus, scelerisque fermentum eros sagittis vel. Aliquam ac aliquet risus, tempus iaculis est. Fusce molestie mauris non interdum hendrerit. Curabitur ullamcorper, eros vitae interdum volutpat, lacus magna lacinia turpis, at accumsan dui tortor vel lectus. Aenean risus massa, semper non lectus rutrum, facilisis imperdiet mi. Praesent sed quam quis purus auctor ornare et sed augue. Vestibulum non quam quis ligula luctus placerat sed sit amet erat. Vestibulum ante ipsum primis in faucibus orci luctus et ultrices posuere cubilia curae; Fusce auctor, sem eu volutpat dignissim, turpis nibh malesuada arcu, in consequat elit mauris quis sem. Nam tristique sit amet enim vel accumsan. Sed id nibh commodo, dictum sem id, semper quam.&lt;/p&gt;
-
-&lt;h2 id=&quot;the-end&quot;&gt;The end&lt;/h2&gt;
-
-&lt;p&gt;Donec ex lectus, tempus non lacinia quis, pretium non ipsum. Praesent est nunc, rutrum vel tellus eu, tristique laoreet purus. In rutrum orci sit amet ex ornare, sit amet finibus lacus laoreet. Etiam ac facilisis purus, eget porttitor odio. Suspendisse tempus dolor nec risus sodales posuere. Proin dui dui, mollis a consectetur molestie, lobortis vitae tellus. Vivamus at purus sed urna sollicitudin mattis. Mauris lacinia libero in lobortis pulvinar. Nullam sit amet condimentum justo. Donec orci justo, pharetra ut dolor non, interdum finibus orci. Proin vitae ante a dui sodales commodo ac id elit. Nunc vel accumsan nunc, sit amet congue nunc. Aliquam in lacinia velit. Integer lobortis luctus eros, in fermentum metus aliquet a. Class aptent taciti sociosqu ad litora torquent per conubia nostra, per inceptos himenaeos.&lt;/p&gt;</content><author><name>Sea Jung</name></author><category term="example2" /><summary type="html">Mauris viverra dictum ultricies. Vestibulum quis ipsum euismod, facilisis metus sed, varius ipsum. Donec scelerisque lacus libero, eu dignissim sem venenatis at. Nunc a egestas tortor, sed feugiat leo.</summary></entry><entry><title type="html">Very Very Very Long Title And Very Very Very Short Content</title><link href="http://localhost:4000/very-very-very-long-title-and-very-very-very-short-content.html" rel="alternate" type="text/html" title="Very Very Very Long Title And Very Very Very Short Content" /><published>2020-07-08T00:00:00+09:00</published><updated>2020-07-08T00:00:00+09:00</updated><id>http://localhost:4000/very-very-very-long-title-and-very-very-very-short-content</id><content type="html" xml:base="http://localhost:4000/very-very-very-long-title-and-very-very-very-short-content.html">&lt;p&gt;Lorem ipsum dolor sit amet, consectetur adipiscing elit. Pellentesque vel lacinia neque. Praesent nulla quam, ullamcorper in sollicitudin ac, molestie sed justo. Cras aliquam, sapien id consectetur accumsan, augue magna faucibus ex, ut ultricies turpis tortor vel ante. In at rutrum tellus. Nullam vestibulum metus eu purus malesuada, volutpat mattis leo facilisis.&lt;/p&gt;</content><author><name>Sea Jung</name></author><category term="example" /><summary type="html">Lorem ipsum dolor sit amet, consectetur adipiscing elit. Pellentesque vel lacinia neque. Praesent nulla quam, ullamcorper in sollicitudin ac, molestie sed justo. Cras aliquam, sapien id consectetur accumsan, augue magna faucibus ex, ut ultricies turpis tortor vel ante. In at rutrum tellus. Nullam vestibulum metus eu purus malesuada, volutpat mattis leo facilisis.</summary></entry><entry><title type="html">Language Tests</title><link href="http://localhost:4000/language-tests.html" rel="alternate" type="text/html" title="Language Tests" /><published>2020-07-08T00:00:00+09:00</published><updated>2020-07-08T00:00:00+09:00</updated><id>http://localhost:4000/language-tests</id><content type="html" xml:base="http://localhost:4000/language-tests.html">&lt;p&gt;Note: I took this test post from &lt;a href=&quot;https://github.com/huangyz0918/moving&quot;&gt;moving&lt;/a&gt;, which is another Jekyll theme which is better that this one so I should not have linked it because now you will decide to use it instead of mine.&lt;/p&gt;
-
-&lt;h3 id=&quot;1-日本語テスト&quot;&gt;1. 日本語テスト&lt;/h3&gt;
-
-&lt;p&gt;This is a Japanese test post to show you how japanese is displayed.&lt;/p&gt;
-
-&lt;p&gt;私は昨日ついにその助力家というのの上よりするたなけれ。
-最も今をお話団はちょうどこの前後なかろでくらいに困りがいるたをは帰着考えたなかって、そうにもするでうたらない。
-がたを知っないはずも同時に九月をいよいよたありた。&lt;/p&gt;
-
-&lt;p&gt;もっと槙さんにぼんやり金少し説明にえた自分大した人私か影響にというお関係たうませないが、この次第も私か兄具合に使うて、槙さんののに当人のあなたにさぞご意味と行くて私個人が小尊敬を聴いように同時に同反抗に集っだうて、いよいよまず相当へあっうからいだ事をしでなけれ。&lt;/p&gt;
-
-&lt;blockquote&gt;
-  &lt;p&gt;それでそれでもご時日をしはずはたったいやと突き抜けるますて、その元がは行ったてという獄を尽すていけですた。&lt;/p&gt;
-&lt;/blockquote&gt;
-
-&lt;p&gt;この中道具の日その学校はあなたごろがすまなりかとネルソンさんの考えるですん、辺の事実ないというご盲従ありたですと、爺さんのためが薬缶が結果までの箸の当時してならて、多少の十月にためからそういう上からとにかくしましないと触れべきものたで、ないうですと多少お人達したのでたた。&lt;/p&gt;
-
-&lt;p&gt;From &lt;a href=&quot;http://lipsum.sugutsukaeru.jp/index.cgi&quot;&gt;すぐ使えるダミーテキスト - 日本語 Lorem ipsum.&lt;/a&gt;&lt;/p&gt;
-
-&lt;h3 id=&quot;2-繁体中文测试&quot;&gt;2. 繁体中文测试&lt;/h3&gt;
-
-&lt;p&gt;This is a chinese test post to show you how chinese is displayed.&lt;/p&gt;
-
-&lt;p&gt;善我王上魚、產生資西員合兒臉趣論。畫衣生這著爸毛親可時，安程幾？合學作。觀經而作建。都非子作這！法如言子你關！手師也。&lt;/p&gt;
-
-&lt;p&gt;以也座論頭室業放。要車時地變此親不老高小是統習直麼調未，行年香一？&lt;/p&gt;
-
-&lt;p&gt;就竟在，是我童示讓利分和異種百路關母信過明驗有個歷洋中前合著區亮風值新底車有正結，進快保的行戰從：弟除文辦條國備當來際年每小腳識世可的的外的廣下歌洲保輪市果底天影；全氣具些回童但倒影發狀在示，數上學大法很，如要我……月品大供這起服滿老？應學傳者國：山式排只不之然清同關；細車是！停屋常間又，資畫領生，相們制在？公別的人寫教資夠。資再我我！只臉夫藝量不路政吃息緊回力之；兒足灣電空時局我怎初安。意今一子區首者微陸現際安除發連由子由而走學體區園我車當會，經時取頭，嚴了新科同？很夫營動通打，出和導一樂，查旅他。坐是收外子發物北看蘭戰坐車身做可來。道就學務。&lt;/p&gt;
-
-&lt;p&gt;國新故。&lt;/p&gt;
-
-&lt;blockquote&gt;
-  &lt;p&gt;工步他始能詩的，裝進分星海演意學值例道……於財型目古香亮自和這乎？化經溫詩。只賽嚴大一主價世哥受的沒有中年即病行金拉麼河。主小路了種就小為廣不？&lt;/p&gt;
-&lt;/blockquote&gt;
-
-&lt;p&gt;From &lt;a href=&quot;http://www.richyli.com/tool/loremipsum/&quot;&gt;亂數假文產生器 - Chinese Lorem Ipsum.&lt;/a&gt;&lt;/p&gt;
-
-&lt;h3 id=&quot;3-简体中文测试&quot;&gt;3. 简体中文测试&lt;/h3&gt;
-
-&lt;p&gt;效育声去本义然空，各值太法心想，场强实地。 题铁习点儿表管少间千，只何政亲织文意部，千影画派证男须。 手反取长风治增非等直难群，连取及天他己事头级，影数弦适把气快目人。 专议以省通引而千个，格则口段度样水热马，地教少务改磨。 包思外心半院应她算斯，市外会快记路又火学，劳如肃它准众丧边。&lt;/p&gt;
-
-&lt;blockquote&gt;
-  &lt;p&gt;团算部住县单总边素格军所，合音府教看和广光采率位转，位用品根确针百。 证其标元角工方海接交他，论象切万世认一响义，治然身本风弦带题。 向我次路持加北，她不反心。 说总元军例市决，现始即算证养，规走还壳。&lt;/p&gt;
-&lt;/blockquote&gt;
-
-&lt;p&gt;因林可相儿应满军，热影省条律因资再，整肃赤心将届。 局广写两量备验还，南教事争工民的，备进研上布。 素身电活非直，速这区交示从，百层达。 资量那毛什京身，白这快。 半打容三手开常价或，手严量般象式效，名可重芽门适。 来设什一我么，光界美么或，住身式准。 造酸改表委验众办地百养，商物战众本列听度名院，制压录丽快与千机内。 住需当四议决得命南然照按民置，当住命形金决否矿单外。 气象理离开新集增际，三划方工义很年关，拉许准孝口。 构片出干计由备美打养，持育总指承入无己。&lt;/p&gt;
-
-&lt;p&gt;From &lt;a href=&quot;http://www.cancms.com/content/dummytext&quot;&gt;假文生成器， lorem ipsum Chinese&lt;/a&gt;&lt;/p&gt;</content><author><name>Sea Jung</name></author><category term="example2" /><summary type="html">Note: I took this test post from moving, which is another Jekyll theme which is better that this one so I should not have linked it because now you will decide to use it instead of mine.</summary></entry><entry><title type="html">Overview Post</title><link href="http://localhost:4000/overview-post.html" rel="alternate" type="text/html" title="Overview Post" /><published>2020-07-07T00:00:00+09:00</published><updated>2020-07-07T00:00:00+09:00</updated><id>http://localhost:4000/overview-post</id><content type="html" xml:base="http://localhost:4000/overview-post.html">&lt;p&gt;Lorem ipsum&lt;sup id=&quot;fnref:1&quot; role=&quot;doc-noteref&quot;&gt;&lt;a href=&quot;#fn:1&quot; class=&quot;footnote&quot; rel=&quot;footnote&quot;&gt;1&lt;/a&gt;&lt;/sup&gt; dolor sit amet, consectetur adipiscing elit. Pellentesque vel lacinia neque. Praesent nulla quam, ullamcorper in sollicitudin ac, molestie sed justo. Cras aliquam, sapien id consectetur accumsan, augue magna faucibus ex, ut ultricies turpis tortor vel ante. In at rutrum tellus.&lt;/p&gt;
-
-&lt;h1 id=&quot;sample-heading-1&quot;&gt;Sample heading 1&lt;/h1&gt;
-&lt;h2 id=&quot;sample-heading-2&quot;&gt;Sample heading 2&lt;/h2&gt;
-&lt;h3 id=&quot;sample-heading-3&quot;&gt;Sample heading 3&lt;/h3&gt;
-&lt;h4 id=&quot;sample-heading-4&quot;&gt;Sample heading 4&lt;/h4&gt;
-&lt;h5 id=&quot;sample-heading-5&quot;&gt;Sample heading 5&lt;/h5&gt;
-&lt;h6 id=&quot;sample-heading-6&quot;&gt;Sample heading 6&lt;/h6&gt;
-
-&lt;p&gt;Mauris viverra dictum ultricies. Vestibulum quis ipsum euismod, facilisis metus sed, varius ipsum. Donec scelerisque lacus libero, eu dignissim sem venenatis at. Etiam id nisl ut lorem gravida euismod.&lt;/p&gt;
-
-&lt;h2 id=&quot;lists&quot;&gt;Lists&lt;/h2&gt;
-
-&lt;p&gt;Unordered:&lt;/p&gt;
+&lt;h2 id=&quot;환경&quot;&gt;환경&lt;/h2&gt;
 
 &lt;ul&gt;
-  &lt;li&gt;Fusce non velit cursus ligula mattis convallis vel at metus&lt;sup id=&quot;fnref:2&quot; role=&quot;doc-noteref&quot;&gt;&lt;a href=&quot;#fn:2&quot; class=&quot;footnote&quot; rel=&quot;footnote&quot;&gt;2&lt;/a&gt;&lt;/sup&gt;.&lt;/li&gt;
-  &lt;li&gt;Sed pharetra tellus massa, non elementum eros vulputate non.&lt;/li&gt;
-  &lt;li&gt;Suspendisse potenti.&lt;/li&gt;
+  &lt;li&gt;MacBook Air M1 / 16GB&lt;/li&gt;
+  &lt;li&gt;OrbStack + kind&lt;/li&gt;
+  &lt;li&gt;istioctl&lt;/li&gt;
 &lt;/ul&gt;
-
-&lt;p&gt;Ordered:&lt;/p&gt;
-
-&lt;ol&gt;
-  &lt;li&gt;Quisque arcu felis, laoreet vel accumsan sit amet, fermentum at nunc.&lt;/li&gt;
-  &lt;li&gt;Sed massa quam, auctor in eros quis, porttitor tincidunt orci.&lt;/li&gt;
-  &lt;li&gt;Nulla convallis id sapien ornare viverra.&lt;/li&gt;
-  &lt;li&gt;Nam a est eget ligula pellentesque posuere.&lt;/li&gt;
-&lt;/ol&gt;
-
-&lt;h2 id=&quot;blockquote&quot;&gt;Blockquote&lt;/h2&gt;
-
-&lt;p&gt;The following is a blockquote:&lt;/p&gt;
-
-&lt;blockquote&gt;
-  &lt;p&gt;Suspendisse tempus dolor nec risus sodales posuere. Proin dui dui, mollis a consectetur molestie, lobortis vitae tellus.&lt;/p&gt;
-&lt;/blockquote&gt;
-
-&lt;h2 id=&quot;thematic-breaks-hr&quot;&gt;Thematic breaks (&amp;lt;hr&amp;gt;)&lt;/h2&gt;
-
-&lt;p&gt;Mauris viverra dictum ultricies&lt;sup id=&quot;fnref:3&quot; role=&quot;doc-noteref&quot;&gt;&lt;a href=&quot;#fn:3&quot; class=&quot;footnote&quot; rel=&quot;footnote&quot;&gt;3&lt;/a&gt;&lt;/sup&gt;. Vestibulum quis ipsum euismod, facilisis metus sed, varius ipsum. Donec scelerisque lacus libero, eu dignissim sem venenatis at. Etiam id nisl ut lorem gravida euismod. &lt;strong&gt;You can put some text inside the horizontal rule like so.&lt;/strong&gt;&lt;/p&gt;
-
-&lt;hr data-content=&quot;hr with text&quot; /&gt;
-
-&lt;p&gt;Mauris viverra dictum ultricies. Vestibulum quis ipsum euismod, facilisis metus sed, varius ipsum. Donec scelerisque lacus libero, eu dignissim sem venenatis at. Etiam id nisl ut lorem gravida euismod. &lt;strong&gt;Or you can just have an clean horizontal rule.&lt;/strong&gt;&lt;/p&gt;
 
 &lt;hr /&gt;
 
-&lt;p&gt;Mauris viverra dictum ultricies. Vestibulum quis ipsum euismod, facilisis metus sed, varius ipsum. Donec scelerisque lacus libero, eu dignissim sem venenatis at. Etiam id nisl ut lorem gravida euismod. Or you can just have an clean horizontal rule.&lt;/p&gt;
+&lt;h2 id=&quot;step-1-kind-클러스터-생성&quot;&gt;Step 1. kind 클러스터 생성&lt;/h2&gt;
 
-&lt;h2 id=&quot;code&quot;&gt;Code&lt;/h2&gt;
+&lt;p&gt;Istio 1.29용 클러스터를 먼저 만든다. 단일 노드 구성으로, control plane과 worker가 같은 Docker 컨테이너에서 동작한다. Service Selection 재현에는 노드 분리가 필요 없다.&lt;/p&gt;
 
-&lt;p&gt;Now some code:&lt;/p&gt;
-
-&lt;div class=&quot;language-plaintext highlighter-rouge&quot;&gt;&lt;div class=&quot;highlight&quot;&gt;&lt;pre class=&quot;highlight&quot;&gt;&lt;code&gt;const ultimateTruth = 'this theme is the best!';
-console.log(ultimateTruth);
+&lt;div class=&quot;language-bash highlighter-rouge&quot;&gt;&lt;div class=&quot;highlight&quot;&gt;&lt;pre class=&quot;highlight&quot;&gt;&lt;code&gt;kind create cluster &lt;span class=&quot;nt&quot;&gt;--name&lt;/span&gt; istio-129 &lt;span class=&quot;nt&quot;&gt;--image&lt;/span&gt; kindest/node:v1.32.0
 &lt;/code&gt;&lt;/pre&gt;&lt;/div&gt;&lt;/div&gt;
 
-&lt;p&gt;And here is some &lt;code class=&quot;language-plaintext highlighter-rouge&quot;&gt;inline code&lt;/code&gt;!&lt;/p&gt;
+&lt;hr /&gt;
 
-&lt;h2 id=&quot;tables&quot;&gt;Tables&lt;/h2&gt;
+&lt;h2 id=&quot;step-2-istio-129-설치&quot;&gt;Step 2. Istio 1.29 설치&lt;/h2&gt;
 
-&lt;p&gt;Now a table:&lt;/p&gt;
+&lt;div class=&quot;language-bash highlighter-rouge&quot;&gt;&lt;div class=&quot;highlight&quot;&gt;&lt;pre class=&quot;highlight&quot;&gt;&lt;code&gt;curl &lt;span class=&quot;nt&quot;&gt;-L&lt;/span&gt; https://istio.io/downloadIstio | &lt;span class=&quot;nv&quot;&gt;ISTIO_VERSION&lt;/span&gt;&lt;span class=&quot;o&quot;&gt;=&lt;/span&gt;1.29.0 sh -
+&lt;span class=&quot;nb&quot;&gt;export &lt;/span&gt;&lt;span class=&quot;nv&quot;&gt;PATH&lt;/span&gt;&lt;span class=&quot;o&quot;&gt;=&lt;/span&gt;&lt;span class=&quot;s2&quot;&gt;&quot;&lt;/span&gt;&lt;span class=&quot;nv&quot;&gt;$PWD&lt;/span&gt;&lt;span class=&quot;s2&quot;&gt;/istio-1.29.0/bin:&lt;/span&gt;&lt;span class=&quot;nv&quot;&gt;$PATH&lt;/span&gt;&lt;span class=&quot;s2&quot;&gt;&quot;&lt;/span&gt;
+istioctl &lt;span class=&quot;nb&quot;&gt;install&lt;/span&gt; &lt;span class=&quot;nt&quot;&gt;--set&lt;/span&gt; &lt;span class=&quot;nv&quot;&gt;profile&lt;/span&gt;&lt;span class=&quot;o&quot;&gt;=&lt;/span&gt;demo &lt;span class=&quot;nt&quot;&gt;-y&lt;/span&gt;
+&lt;/code&gt;&lt;/pre&gt;&lt;/div&gt;&lt;/div&gt;
 
-&lt;table&gt;
-  &lt;thead&gt;
-    &lt;tr&gt;
-      &lt;th&gt;Tables&lt;/th&gt;
-      &lt;th style=&quot;text-align: center&quot;&gt;Are&lt;/th&gt;
-      &lt;th style=&quot;text-align: right&quot;&gt;Cool&lt;/th&gt;
-    &lt;/tr&gt;
-  &lt;/thead&gt;
-  &lt;tbody&gt;
-    &lt;tr&gt;
-      &lt;td&gt;col 3 is&lt;/td&gt;
-      &lt;td style=&quot;text-align: center&quot;&gt;right-aligned&lt;/td&gt;
-      &lt;td style=&quot;text-align: right&quot;&gt;$1600&lt;/td&gt;
-    &lt;/tr&gt;
-    &lt;tr&gt;
-      &lt;td&gt;col 2 is&lt;/td&gt;
-      &lt;td style=&quot;text-align: center&quot;&gt;centered&lt;/td&gt;
-      &lt;td style=&quot;text-align: right&quot;&gt;$12&lt;/td&gt;
-    &lt;/tr&gt;
-    &lt;tr&gt;
-      &lt;td&gt;zebra stripes&lt;/td&gt;
-      &lt;td style=&quot;text-align: center&quot;&gt;are neat&lt;/td&gt;
-      &lt;td style=&quot;text-align: right&quot;&gt;$1&lt;/td&gt;
-    &lt;/tr&gt;
-  &lt;/tbody&gt;
-&lt;/table&gt;
+&lt;p&gt;&lt;code class=&quot;language-plaintext highlighter-rouge&quot;&gt;profile=demo&lt;/code&gt;는 istiod + ingressgateway + egressgateway를 모두 설치하는 학습용 프로파일이다.
+production에서는 보통 &lt;code class=&quot;language-plaintext highlighter-rouge&quot;&gt;default&lt;/code&gt; (ingressgateway만) 또는 &lt;code class=&quot;language-plaintext highlighter-rouge&quot;&gt;minimal&lt;/code&gt; (istiod만) 을 쓴다.&lt;/p&gt;
 
-&lt;h2 id=&quot;images&quot;&gt;Images&lt;/h2&gt;
+&lt;hr /&gt;
 
-&lt;p&gt;&lt;img src=&quot;https://raw.githubusercontent.com/riggraz/no-style-please/master/logo.png&quot; alt=&quot;theme logo&quot; class=&quot;ioda&quot; /&gt;&lt;/p&gt;
+&lt;h2 id=&quot;step-3-재현-환경-구성&quot;&gt;Step 3. 재현 환경 구성&lt;/h2&gt;
 
-&lt;p&gt;Logo of &lt;em&gt;no style, please!&lt;/em&gt; theme&lt;sup id=&quot;fnref:4&quot; role=&quot;doc-noteref&quot;&gt;&lt;a href=&quot;#fn:4&quot; class=&quot;footnote&quot; rel=&quot;footnote&quot;&gt;4&lt;/a&gt;&lt;/sup&gt;&lt;/p&gt;
+&lt;h3 id=&quot;시나리오&quot;&gt;시나리오&lt;/h3&gt;
 
-&lt;hr data-content=&quot;footnotes&quot; /&gt;
+&lt;div class=&quot;language-plaintext highlighter-rouge&quot;&gt;&lt;div class=&quot;highlight&quot;&gt;&lt;pre class=&quot;highlight&quot;&gt;&lt;code&gt;aaa-team namespace: ServiceEntry (host: echo.zzz-team.svc.cluster.local) → &quot;AAA&quot; 응답
+zzz-team namespace: 실제 K8s Service (echo)                              → &quot;ZZZ&quot; 응답
 
-&lt;div class=&quot;footnotes&quot; role=&quot;doc-endnotes&quot;&gt;
-  &lt;ol&gt;
-    &lt;li id=&quot;fn:1&quot; role=&quot;doc-endnote&quot;&gt;
-      &lt;p&gt;this is a footnote. It should highlight if you click on the corresponding superscript number. &lt;a href=&quot;#fnref:1&quot; class=&quot;reversefootnote&quot; role=&quot;doc-backlink&quot;&gt;&amp;#8617;&lt;/a&gt;&lt;/p&gt;
-    &lt;/li&gt;
-    &lt;li id=&quot;fn:2&quot; role=&quot;doc-endnote&quot;&gt;
-      &lt;p&gt;hey there, i’m using no style please! &lt;a href=&quot;#fnref:2&quot; class=&quot;reversefootnote&quot; role=&quot;doc-backlink&quot;&gt;&amp;#8617;&lt;/a&gt;&lt;/p&gt;
-    &lt;/li&gt;
-    &lt;li id=&quot;fn:3&quot; role=&quot;doc-endnote&quot;&gt;
-      &lt;p&gt;this is another footnote. &lt;a href=&quot;#fnref:3&quot; class=&quot;reversefootnote&quot; role=&quot;doc-backlink&quot;&gt;&amp;#8617;&lt;/a&gt;&lt;/p&gt;
-    &lt;/li&gt;
-    &lt;li id=&quot;fn:4&quot; role=&quot;doc-endnote&quot;&gt;
-      &lt;p&gt;this is a very very long footnote to test if a very very long footnote brings some problems or not. I strongly hope that there are no problems but you know sometimes problems arise from nowhere. &lt;a href=&quot;#fnref:4&quot; class=&quot;reversefootnote&quot; role=&quot;doc-backlink&quot;&gt;&amp;#8617;&lt;/a&gt;&lt;/p&gt;
-    &lt;/li&gt;
-  &lt;/ol&gt;
-&lt;/div&gt;</content><author><name>Sea Jung</name></author><category term="example" /><summary type="html">Lorem ipsum1 dolor sit amet, consectetur adipiscing elit. Pellentesque vel lacinia neque. Praesent nulla quam, ullamcorper in sollicitudin ac, molestie sed justo. Cras aliquam, sapien id consectetur accumsan, augue magna faucibus ex, ut ultricies turpis tortor vel ante. In at rutrum tellus. this is a footnote. It should highlight if you click on the corresponding superscript number. &amp;#8617;</summary></entry><entry><title type="html">Strange Post</title><link href="http://localhost:4000/strange-post.html" rel="alternate" type="text/html" title="Strange Post" /><published>2020-07-06T00:00:00+09:00</published><updated>2020-07-06T00:00:00+09:00</updated><id>http://localhost:4000/strange-post</id><content type="html" xml:base="http://localhost:4000/strange-post.html">&lt;p&gt;This post is strange. It also has some custom js.&lt;/p&gt;</content><author><name>Sea Jung</name></author><summary type="html">This post is strange. It also has some custom js.</summary></entry></feed>
+클라이언트가 echo.zzz-team.svc.cluster.local 호출 시:
+  1.29 → 알파벳순 aaa-team이 이기므로 ServiceEntry → &quot;AAA&quot; (잘못된 라우팅!)
+  1.30 → K8s Service 우선이므로 zzz-team → &quot;ZZZ&quot; (정상)
+&lt;/code&gt;&lt;/pre&gt;&lt;/div&gt;&lt;/div&gt;
+
+&lt;div class=&quot;language-bash highlighter-rouge&quot;&gt;&lt;div class=&quot;highlight&quot;&gt;&lt;pre class=&quot;highlight&quot;&gt;&lt;code&gt;kubectl create namespace aaa-team
+kubectl create namespace zzz-team
+kubectl label namespace aaa-team istio-injection&lt;span class=&quot;o&quot;&gt;=&lt;/span&gt;enabled
+kubectl label namespace zzz-team istio-injection&lt;span class=&quot;o&quot;&gt;=&lt;/span&gt;enabled
+&lt;/code&gt;&lt;/pre&gt;&lt;/div&gt;&lt;/div&gt;
+
+&lt;h3 id=&quot;잠깐-serviceentry가-뭐더라&quot;&gt;잠깐! ServiceEntry가 뭐더라?&lt;/h3&gt;
+
+&lt;p&gt;Kubernetes는 클러스터 내부 서비스만 알고 있다. 외부 서비스나 임의의 엔드포인트를 Istio 서비스 레지스트리에 등록할 때 쓰는 리소스가 &lt;strong&gt;ServiceEntry&lt;/strong&gt;다.&lt;/p&gt;
+
+&lt;div class=&quot;language-plaintext highlighter-rouge&quot;&gt;&lt;div class=&quot;highlight&quot;&gt;&lt;pre class=&quot;highlight&quot;&gt;&lt;code&gt;K8s Service   → 클러스터 내부 Pod를 가리킴
+ServiceEntry  → Istio가 관리하는 &quot;가상 서비스 등록&quot;
+               (외부 API, 다른 클러스터, 임의 IP 등 모두 가능)
+&lt;/code&gt;&lt;/pre&gt;&lt;/div&gt;&lt;/div&gt;
+
+&lt;p&gt;이번 시나리오에서 쓰는 이유는, &lt;code class=&quot;language-plaintext highlighter-rouge&quot;&gt;aaa-team&lt;/code&gt;이 &lt;code class=&quot;language-plaintext highlighter-rouge&quot;&gt;echo.zzz-team.svc.cluster.local&lt;/code&gt;이라는 hostname을 ServiceEntry로 Istio 레지스트리에 먼저 등록해버리는 것이다. Istio 입장에서 같은 hostname이 두 곳에서 등록된 상황이 만들어지고, 누구 말을 들을지 기준이 버전마다 달랐던 게 이번 breaking change의 핵심이다.&lt;/p&gt;
+
+&lt;p&gt;실제 운영에서 ServiceEntry를 쓰는 흔한 케이스:&lt;/p&gt;
+&lt;ul&gt;
+  &lt;li&gt;외부 API (&lt;code class=&quot;language-plaintext highlighter-rouge&quot;&gt;api.stripe.com&lt;/code&gt;)를 Istio 트래픽 정책으로 관리하고 싶을 때&lt;/li&gt;
+  &lt;li&gt;레거시 VM 서비스를 mesh 안으로 등록할 때&lt;/li&gt;
+&lt;/ul&gt;
+
+&lt;h3 id=&quot;zzz-team-실제-k8s-service-배포&quot;&gt;zzz-team: 실제 K8s Service 배포&lt;/h3&gt;
+
+&lt;div class=&quot;language-bash highlighter-rouge&quot;&gt;&lt;div class=&quot;highlight&quot;&gt;&lt;pre class=&quot;highlight&quot;&gt;&lt;code&gt;kubectl apply &lt;span class=&quot;nt&quot;&gt;-f&lt;/span&gt; manifests/01-zzz-team-echo.yaml
+&lt;/code&gt;&lt;/pre&gt;&lt;/div&gt;&lt;/div&gt;
+
+&lt;h3 id=&quot;aaa-team-shadow-백엔드-배포&quot;&gt;aaa-team: shadow 백엔드 배포&lt;/h3&gt;
+
+&lt;div class=&quot;language-bash highlighter-rouge&quot;&gt;&lt;div class=&quot;highlight&quot;&gt;&lt;pre class=&quot;highlight&quot;&gt;&lt;code&gt;kubectl apply &lt;span class=&quot;nt&quot;&gt;-f&lt;/span&gt; manifests/02-aaa-team-echo.yaml
+&lt;/code&gt;&lt;/pre&gt;&lt;/div&gt;&lt;/div&gt;
+
+&lt;h3 id=&quot;aaa-team-serviceentry로-zzz-team-hostname-가로채기&quot;&gt;aaa-team: ServiceEntry로 zzz-team hostname 가로채기&lt;/h3&gt;
+
+&lt;div class=&quot;language-bash highlighter-rouge&quot;&gt;&lt;div class=&quot;highlight&quot;&gt;&lt;pre class=&quot;highlight&quot;&gt;&lt;code&gt;kubectl apply &lt;span class=&quot;nt&quot;&gt;-f&lt;/span&gt; manifests/03-aaa-team-serviceentry.yaml
+&lt;/code&gt;&lt;/pre&gt;&lt;/div&gt;&lt;/div&gt;
+
+&lt;p&gt;ServiceEntry는 &lt;code class=&quot;language-plaintext highlighter-rouge&quot;&gt;echo.zzz-team.svc.cluster.local&lt;/code&gt; hostname을 &lt;code class=&quot;language-plaintext highlighter-rouge&quot;&gt;aaa-team&lt;/code&gt; namespace에 등록하고, 실제 요청을 aaa-team의 echo pod IP(5678 포트)로 보낸다.&lt;/p&gt;
+
+&lt;h3 id=&quot;클라이언트-pod-배포&quot;&gt;클라이언트 Pod 배포&lt;/h3&gt;
+
+&lt;div class=&quot;language-bash highlighter-rouge&quot;&gt;&lt;div class=&quot;highlight&quot;&gt;&lt;pre class=&quot;highlight&quot;&gt;&lt;code&gt;kubectl apply &lt;span class=&quot;nt&quot;&gt;-f&lt;/span&gt; manifests/04-client.yaml
+&lt;/code&gt;&lt;/pre&gt;&lt;/div&gt;&lt;/div&gt;
+
+&lt;hr /&gt;
+
+&lt;h2 id=&quot;step-4-129에서-버그-재현&quot;&gt;Step 4. 1.29에서 버그 재현&lt;/h2&gt;
+
+&lt;div class=&quot;language-bash highlighter-rouge&quot;&gt;&lt;div class=&quot;highlight&quot;&gt;&lt;pre class=&quot;highlight&quot;&gt;&lt;code&gt;kubectl &lt;span class=&quot;nb&quot;&gt;exec&lt;/span&gt; &lt;span class=&quot;nt&quot;&gt;-n&lt;/span&gt; aaa-team client &lt;span class=&quot;nt&quot;&gt;-c&lt;/span&gt; client &lt;span class=&quot;nt&quot;&gt;--&lt;/span&gt; curl &lt;span class=&quot;nt&quot;&gt;-s&lt;/span&gt; http://echo.zzz-team.svc.cluster.local
+&lt;/code&gt;&lt;/pre&gt;&lt;/div&gt;&lt;/div&gt;
+
+&lt;p&gt;&lt;strong&gt;결과:&lt;/strong&gt;&lt;/p&gt;
+
+&lt;div class=&quot;language-plaintext highlighter-rouge&quot;&gt;&lt;div class=&quot;highlight&quot;&gt;&lt;pre class=&quot;highlight&quot;&gt;&lt;code&gt;AAA-TEAM: serviceentry shadow backend
+&lt;/code&gt;&lt;/pre&gt;&lt;/div&gt;&lt;/div&gt;
+
+&lt;p&gt;&lt;code class=&quot;language-plaintext highlighter-rouge&quot;&gt;echo.zzz-team.svc.cluster.local&lt;/code&gt;을 호출했는데 zzz-team의 실제 K8s Service가 아닌 aaa-team의 ServiceEntry가 응답했다. &lt;strong&gt;에러도 없이&lt;/strong&gt; 잘못된 곳으로 라우팅된 것이다.&lt;/p&gt;
+
+&lt;p&gt;Istio 1.29는 같은 hostname이 여러 namespace에 등록되어 있을 때 &lt;strong&gt;알파벳순으로 첫 번째 namespace&lt;/strong&gt;를 선택한다. &lt;code class=&quot;language-plaintext highlighter-rouge&quot;&gt;aaa&lt;/code&gt; &amp;lt; &lt;code class=&quot;language-plaintext highlighter-rouge&quot;&gt;zzz&lt;/code&gt; 이므로 aaa-team의 ServiceEntry가 이긴 것이다.&lt;/p&gt;</content><author><name>Sea Jung</name></author><category term="istio" /><category term="kubernetes" /><category term="devops" /><category term="istio" /><category term="kind" /><category term="service-mesh" /><category term="breaking-change" /><summary type="html">배경</summary></entry><entry xml:lang="en"><title type="html">Making an EKS Ingress Controller in a Private Subnet Create a Load Balancer in a Public Subnet</title><link href="http://localhost:4000/public-deploy-at-private-subnet-en.html" rel="alternate" type="text/html" title="Making an EKS Ingress Controller in a Private Subnet Create a Load Balancer in a Public Subnet" /><published>2023-12-14T00:00:00+09:00</published><updated>2023-12-14T00:00:00+09:00</updated><id>http://localhost:4000/public-deploy-at-private-subnet-en</id><content type="html" xml:base="http://localhost:4000/public-deploy-at-private-subnet-en.html">&lt;p&gt;When deploying ingress-nginx, remove this line from the Service:&lt;/p&gt;
+&lt;div class=&quot;language-plaintext highlighter-rouge&quot;&gt;&lt;div class=&quot;highlight&quot;&gt;&lt;pre class=&quot;highlight&quot;&gt;&lt;code&gt;service.beta.kubernetes.io/aws-load-balancer-internal: &quot;true&quot;
+&lt;/code&gt;&lt;/pre&gt;&lt;/div&gt;&lt;/div&gt;
+
+&lt;p&gt;Then, add the following tag to a public subnet in the same VPC as the cluster’s private subnet:&lt;/p&gt;
+&lt;div class=&quot;language-plaintext highlighter-rouge&quot;&gt;&lt;div class=&quot;highlight&quot;&gt;&lt;pre class=&quot;highlight&quot;&gt;&lt;code&gt;key   = &quot;kubernetes.io/cluster/${local.cluster_name}&quot;
+value = &quot;shared&quot;
+&lt;/code&gt;&lt;/pre&gt;&lt;/div&gt;&lt;/div&gt;
+
+&lt;p&gt;If the subnet hasn’t been used with EKS before, also add:&lt;/p&gt;
+&lt;div class=&quot;language-plaintext highlighter-rouge&quot;&gt;&lt;div class=&quot;highlight&quot;&gt;&lt;pre class=&quot;highlight&quot;&gt;&lt;code&gt;key   = &quot;kubernetes.io/role/elb&quot;
+value = &quot;1&quot;
+&lt;/code&gt;&lt;/pre&gt;&lt;/div&gt;&lt;/div&gt;</content><author><name>Sea Jung</name></author><category term="done" /><summary type="html">When deploying ingress-nginx, remove this line from the Service: service.beta.kubernetes.io/aws-load-balancer-internal: &quot;true&quot;</summary></entry><entry xml:lang="ko"><title type="html">private subnet에 배포된 EKS ingress-controller가 public subnet에 loadbalancer 만들게 하기</title><link href="http://localhost:4000/public-deploy-at-private-subnet.html" rel="alternate" type="text/html" title="private subnet에 배포된 EKS ingress-controller가 public subnet에 loadbalancer 만들게 하기" /><published>2023-12-14T00:00:00+09:00</published><updated>2023-12-14T00:00:00+09:00</updated><id>http://localhost:4000/public-deploy-at-private-subnet</id><content type="html" xml:base="http://localhost:4000/public-deploy-at-private-subnet.html">&lt;p&gt;ingress-nginx 를 배포할 때, Service에서 아래의 라인을 삭제한다.&lt;/p&gt;
+&lt;div class=&quot;language-plaintext highlighter-rouge&quot;&gt;&lt;div class=&quot;highlight&quot;&gt;&lt;pre class=&quot;highlight&quot;&gt;&lt;code&gt;service.beta.kubernetes.io/aws-load-balancer-internal: &quot;true&quot;
+&lt;/code&gt;&lt;/pre&gt;&lt;/div&gt;&lt;/div&gt;
+&lt;p&gt;그리고, 현재 클러스터가 위치한 Private subnet과 같은 VPC의 public subnet에 다음의 태그를 추가해야 한다.&lt;/p&gt;
+&lt;div class=&quot;language-plaintext highlighter-rouge&quot;&gt;&lt;div class=&quot;highlight&quot;&gt;&lt;pre class=&quot;highlight&quot;&gt;&lt;code&gt;  key         = &quot;kubernetes.io/cluster/${local.cluster_name}&quot;
+  value       = &quot;shared&quot;
+&lt;/code&gt;&lt;/pre&gt;&lt;/div&gt;&lt;/div&gt;
+&lt;p&gt;이미 배포한 적이 있는 subnet이라면 아래의 태그가 있겠지만, 혹시나 없다면 아래의 내용도 추가해준다.&lt;/p&gt;
+&lt;div class=&quot;language-plaintext highlighter-rouge&quot;&gt;&lt;div class=&quot;highlight&quot;&gt;&lt;pre class=&quot;highlight&quot;&gt;&lt;code&gt;  key         = &quot;kubernetes.io/role/elb&quot;
+  value       = &quot;1&quot;
+&lt;/code&gt;&lt;/pre&gt;&lt;/div&gt;&lt;/div&gt;</content><author><name>Sea Jung</name></author><category term="done" /><summary type="html">ingress-nginx 를 배포할 때, Service에서 아래의 라인을 삭제한다. service.beta.kubernetes.io/aws-load-balancer-internal: &quot;true&quot; 그리고, 현재 클러스터가 위치한 Private subnet과 같은 VPC의 public subnet에 다음의 태그를 추가해야 한다. key = &quot;kubernetes.io/cluster/${local.cluster_name}&quot; value = &quot;shared&quot; 이미 배포한 적이 있는 subnet이라면 아래의 태그가 있겠지만, 혹시나 없다면 아래의 내용도 추가해준다. key = &quot;kubernetes.io/role/elb&quot; value = &quot;1&quot;</summary></entry><entry><title type="html">소프트웨어 제품을 만들고 운영할 때 보안은 어떤 걸 신경써야 할까?</title><link href="http://localhost:4000/software-product-security.html" rel="alternate" type="text/html" title="소프트웨어 제품을 만들고 운영할 때 보안은 어떤 걸 신경써야 할까?" /><published>2023-12-13T00:00:00+09:00</published><updated>2023-12-13T00:00:00+09:00</updated><id>http://localhost:4000/software-product-security</id><content type="html" xml:base="http://localhost:4000/software-product-security.html">&lt;ul&gt;
+  &lt;li&gt;전 회사에서 고객 이름, 전화번호만 가지고 있었는데도 ISMS로 매년 고생을 했다.&lt;/li&gt;
+  &lt;li&gt;어떤 걸 신경써야 할까?&lt;/li&gt;
+  &lt;li&gt;https://trust.openai.com/ 에 들어가면 trust portal이라는 대시보드에서 OpenAI의 보안 관리 현황을 확인할 수 있다.&lt;/li&gt;
+&lt;/ul&gt;</content><author><name>Sea Jung</name></author><category term="inProgress" /><summary type="html">전 회사에서 고객 이름, 전화번호만 가지고 있었는데도 ISMS로 매년 고생을 했다. 어떤 걸 신경써야 할까? https://trust.openai.com/ 에 들어가면 trust portal이라는 대시보드에서 OpenAI의 보안 관리 현황을 확인할 수 있다.</summary></entry><entry xml:lang="en"><title type="html">Adding a New EKS Cluster to an Existing Private Subnet</title><link href="http://localhost:4000/new-cluster-on-same-private-subnet-en.html" rel="alternate" type="text/html" title="Adding a New EKS Cluster to an Existing Private Subnet" /><published>2023-12-12T00:00:00+09:00</published><updated>2023-12-12T00:00:00+09:00</updated><id>http://localhost:4000/new-cluster-on-same-private-subnet-en</id><content type="html" xml:base="http://localhost:4000/new-cluster-on-same-private-subnet-en.html">&lt;ul&gt;
+  &lt;li&gt;EKS clusters discover the subnets they can use based on tags.&lt;/li&gt;
+  &lt;li&gt;When adding a new cluster to existing private subnets, all of those subnets need to be tagged.&lt;/li&gt;
+  &lt;li&gt;Go into each designated private subnet and add the tag: &lt;code class=&quot;language-plaintext highlighter-rouge&quot;&gt;kubernetes.io/cluster/cluster-name&lt;/code&gt;&lt;/li&gt;
+  &lt;li&gt;Reference: https://repost.aws/ko/knowledge-center/eks-vpc-subnet-discovery&lt;/li&gt;
+&lt;/ul&gt;</content><author><name>Sea Jung</name></author><category term="done" /><summary type="html">EKS clusters discover the subnets they can use based on tags. When adding a new cluster to existing private subnets, all of those subnets need to be tagged. Go into each designated private subnet and add the tag: kubernetes.io/cluster/cluster-name Reference: https://repost.aws/ko/knowledge-center/eks-vpc-subnet-discovery</summary></entry><entry xml:lang="ko"><title type="html">기존 private subnet에 새 클러스터 추가하기</title><link href="http://localhost:4000/new-cluster-on-same-private-subnet.html" rel="alternate" type="text/html" title="기존 private subnet에 새 클러스터 추가하기" /><published>2023-12-12T00:00:00+09:00</published><updated>2023-12-12T00:00:00+09:00</updated><id>http://localhost:4000/new-cluster-on-same-private-subnet</id><content type="html" xml:base="http://localhost:4000/new-cluster-on-same-private-subnet.html">&lt;ul&gt;
+  &lt;li&gt;EKS 클러스터는 태그를 기준으로 본인이 쓸 수 있는 서브넷을 검색한다.&lt;/li&gt;
+  &lt;li&gt;새 클러스터를 프라이빗 서브넷에 추가했다면, 그 서브넷들에 모두 태깅을 해주어야 한다.&lt;/li&gt;
+  &lt;li&gt;지정한 private subnet들에 들어가 &lt;code class=&quot;language-plaintext highlighter-rouge&quot;&gt;kubernetes.io/cluster/cluster-name&lt;/code&gt; 를 추가해준다.&lt;/li&gt;
+  &lt;li&gt;참고 : https://repost.aws/ko/knowledge-center/eks-vpc-subnet-discovery&lt;/li&gt;
+&lt;/ul&gt;</content><author><name>Sea Jung</name></author><category term="done" /><summary type="html">EKS 클러스터는 태그를 기준으로 본인이 쓸 수 있는 서브넷을 검색한다. 새 클러스터를 프라이빗 서브넷에 추가했다면, 그 서브넷들에 모두 태깅을 해주어야 한다. 지정한 private subnet들에 들어가 kubernetes.io/cluster/cluster-name 를 추가해준다. 참고 : https://repost.aws/ko/knowledge-center/eks-vpc-subnet-discovery</summary></entry><entry xml:lang="ko"><title type="html">python, poetry 환경에서의 package 관리하고 동료 개발자에게 공유하기</title><link href="http://localhost:4000/package-management.html" rel="alternate" type="text/html" title="python, poetry 환경에서의 package 관리하고 동료 개발자에게 공유하기" /><published>2023-12-05T00:00:00+09:00</published><updated>2023-12-05T00:00:00+09:00</updated><id>http://localhost:4000/package-management</id><content type="html" xml:base="http://localhost:4000/package-management.html">&lt;h2 id=&quot;목표&quot;&gt;목표&lt;/h2&gt;
+&lt;ul&gt;
+  &lt;li&gt;함께하게 된 동료 개발자가 정상적으로 로컬에서 돌릴 수 있게 하기&lt;/li&gt;
+  &lt;li&gt;팀 내 개발환경 공유에 관해 검색해보니 그냥 아키텍트가 딱 정해준단 얘길 발견했다.&lt;/li&gt;
+  &lt;li&gt;그럼 나도 그러면 되겠다.&lt;/li&gt;
+&lt;/ul&gt;
+
+&lt;h2 id=&quot;쓸모없는-패키지-지우기&quot;&gt;쓸모없는 패키지 지우기&lt;/h2&gt;
+&lt;ul&gt;
+  &lt;li&gt;개발하다보면 실험적으로 설치했던 패키지가 pyproject에 흘러가는 경우가 있다.&lt;/li&gt;
+&lt;/ul&gt;
+
+&lt;h2 id=&quot;python-및-poetry버전을-리드미에-명시하기&quot;&gt;python 및 poetry버전을 리드미에 명시하기&lt;/h2&gt;
+&lt;ul&gt;
+  &lt;li&gt;플랫폼과 관계 없이 모두가 같은 개발환경을 구축해야 한다.&lt;/li&gt;
+  &lt;li&gt;python 및 poetry 버전이 달라지면 모든 패키지의 버전이 달라진다.&lt;/li&gt;
+  &lt;li&gt;python==3.10.*, poetry==1.5.1 로 이번 셋팅을 진행한다.&lt;/li&gt;
+&lt;/ul&gt;
+
+&lt;h2 id=&quot;공유받는-사람이-직접-개발에-참여하는지-돌리기만-하면-되는지-파악하기&quot;&gt;공유받는 사람이 직접 개발에 참여하는지, 돌리기만 하면 되는지 파악하기&lt;/h2&gt;
+&lt;ul&gt;
+  &lt;li&gt;로컬에서 서버가 도는 것까지만을 바란다면 &lt;code class=&quot;language-plaintext highlighter-rouge&quot;&gt;poetry export -f requirements.txt --output requirements.txt --without-hashes&lt;/code&gt; 로 requirements.txt 떨궈주고, 그것을 설치하도록 가이드하는 것도 방법이다.&lt;/li&gt;
+  &lt;li&gt;그런데 누군가 수정해야 한다면 poetry를 함께 사용하도록 가이드해야 한다.&lt;/li&gt;
+&lt;/ul&gt;
+
+&lt;h2 id=&quot;pyenv-version-으로-원하는-파이썬-버전-맞추기&quot;&gt;pyenv version 으로 원하는 파이썬 버전 맞추기&lt;/h2&gt;
+&lt;ul&gt;
+  &lt;li&gt;poetry는 python major version 까지만 정합성을 잡아준다.&lt;/li&gt;
+  &lt;li&gt;패키지별로 patch 버전까지 단속하는 경우도 있을 수 있으니 한 번 더 체크해보자.&lt;/li&gt;
+&lt;/ul&gt;
+
+&lt;h2 id=&quot;poetry-명령어들로-버전-체크하기&quot;&gt;poetry 명령어들로 버전 체크하기&lt;/h2&gt;
+&lt;ul&gt;
+  &lt;li&gt;poetry show –tree 으로 전체 그림을 볼 수 있다. poetry show –tree &amp;gt; tree.txt 로 저장 후에 검색해가면서 보자.&lt;/li&gt;
+  &lt;li&gt;poetry show {package_name} 으로 특정 패키지의 이름, 버전, 설명과, 어떤 패키지에 이 패키지가 의존중인지를 볼 수 있다.&lt;/li&gt;
+&lt;/ul&gt;
+
+&lt;h2 id=&quot;완전히-새로운-디렉토리에-가상환경-만들고-나서-차근차근-체크해보기&quot;&gt;완전히 새로운 디렉토리에 가상환경 만들고 나서 차근차근 체크해보기&lt;/h2&gt;
+&lt;div class=&quot;language-plaintext highlighter-rouge&quot;&gt;&lt;div class=&quot;highlight&quot;&gt;&lt;pre class=&quot;highlight&quot;&gt;&lt;code&gt;# 디렉토리 만들고 혹시나 켜져 있을 가상환경 전부 종료
+mkdir test_python_ver
+cd test_python_ver
+deactivate
+
+# major, minor 버전까지는 같고 patch 버전만 다른 경우에도 실행되는지 확인하기 위해 3.10.12 설치
+# 작업은 3.10.0에서 했고, 확인하려는 버전은 3.10.12이다.
+pyenv install 3.10.12
+
+# 해당 디렉토리에서 사용할 파이썬 버전을 명시한다.
+pyenv local 3.10.12
+
+# 파이썬 버전 확인
+pyenv version
+python --version 
+python3 --version
+
+# 해당 파이썬 버전으로 가상환경 만들기
+python -m venv testvenv
+source testvenv/bin/activate
+
+
+# 명시할 poetry 버전 설치하기
+pip install poetry==1.5.1
+
+
+# 가상환경에 정확하게 설치되었는지 확인하기
+testvenv/bin/python -m poetry --version
+
+
+# git clone 후 해당 디렉토리, 해당 브랜치에 위치시키기
+git clone {repo_url}
+cd {repo_dir}
+git checkout dev
+
+
+# poetry 로 패키지 설치
+poetry env use 3.10
+poetry install
+
+
+
+# 필요한 환경변수 주입 후 실행
+export SOME_KEY=value
+poetry run start
+&lt;/code&gt;&lt;/pre&gt;&lt;/div&gt;&lt;/div&gt;</content><author><name>Sea Jung</name></author><category term="done" /><summary type="html">목표 함께하게 된 동료 개발자가 정상적으로 로컬에서 돌릴 수 있게 하기 팀 내 개발환경 공유에 관해 검색해보니 그냥 아키텍트가 딱 정해준단 얘길 발견했다. 그럼 나도 그러면 되겠다.</summary></entry><entry xml:lang="en"><title type="html">Managing Python Packages with Poetry and Sharing the Environment with a Teammate</title><link href="http://localhost:4000/package-management-en.html" rel="alternate" type="text/html" title="Managing Python Packages with Poetry and Sharing the Environment with a Teammate" /><published>2023-12-05T00:00:00+09:00</published><updated>2023-12-05T00:00:00+09:00</updated><id>http://localhost:4000/package-management-en</id><content type="html" xml:base="http://localhost:4000/package-management-en.html">&lt;h2 id=&quot;goal&quot;&gt;Goal&lt;/h2&gt;
+&lt;ul&gt;
+  &lt;li&gt;Help a new teammate get the project running locally.&lt;/li&gt;
+  &lt;li&gt;Looked into how teams share dev environments — the consensus seems to be “the architect just decides the setup.”&lt;/li&gt;
+  &lt;li&gt;So I’ll do that.&lt;/li&gt;
+&lt;/ul&gt;
+
+&lt;h2 id=&quot;remove-unused-packages&quot;&gt;Remove Unused Packages&lt;/h2&gt;
+&lt;ul&gt;
+  &lt;li&gt;When experimenting during development, packages often get added to &lt;code class=&quot;language-plaintext highlighter-rouge&quot;&gt;pyproject.toml&lt;/code&gt; without being intentionally kept. Clean those out.&lt;/li&gt;
+&lt;/ul&gt;
+
+&lt;h2 id=&quot;pin-python-and-poetry-versions-in-the-readme&quot;&gt;Pin Python and Poetry Versions in the README&lt;/h2&gt;
+&lt;ul&gt;
+  &lt;li&gt;Everyone needs the same development environment regardless of platform.&lt;/li&gt;
+  &lt;li&gt;Different python or poetry versions will produce different resolved package versions.&lt;/li&gt;
+  &lt;li&gt;This setup uses python==3.10.* and poetry==1.5.1.&lt;/li&gt;
+&lt;/ul&gt;
+
+&lt;h2 id=&quot;understand-what-the-recipient-needs-to-do&quot;&gt;Understand What the Recipient Needs to Do&lt;/h2&gt;
+&lt;ul&gt;
+  &lt;li&gt;If they only need to run the project: export with &lt;code class=&quot;language-plaintext highlighter-rouge&quot;&gt;poetry export -f requirements.txt --output requirements.txt --without-hashes&lt;/code&gt; and have them install from that.&lt;/li&gt;
+  &lt;li&gt;If they’ll be modifying code: guide them to use poetry directly.&lt;/li&gt;
+&lt;/ul&gt;
+
+&lt;h2 id=&quot;match-python-version-with-pyenv&quot;&gt;Match Python Version with pyenv&lt;/h2&gt;
+&lt;ul&gt;
+  &lt;li&gt;Poetry only pins down to the major version.&lt;/li&gt;
+  &lt;li&gt;Some packages may pin to the patch version as well, so double-check.&lt;/li&gt;
+&lt;/ul&gt;
+
+&lt;h2 id=&quot;useful-poetry-commands&quot;&gt;Useful Poetry Commands&lt;/h2&gt;
+&lt;ul&gt;
+  &lt;li&gt;&lt;code class=&quot;language-plaintext highlighter-rouge&quot;&gt;poetry show --tree&lt;/code&gt; — shows the full dependency tree. Save with &lt;code class=&quot;language-plaintext highlighter-rouge&quot;&gt;&amp;gt; tree.txt&lt;/code&gt; and search through it.&lt;/li&gt;
+  &lt;li&gt;&lt;code class=&quot;language-plaintext highlighter-rouge&quot;&gt;poetry show {package_name}&lt;/code&gt; — shows the version, description, and which packages depend on it.&lt;/li&gt;
+&lt;/ul&gt;
+
+&lt;h2 id=&quot;test-in-a-fresh-environment&quot;&gt;Test in a Fresh Environment&lt;/h2&gt;
+&lt;div class=&quot;language-bash highlighter-rouge&quot;&gt;&lt;div class=&quot;highlight&quot;&gt;&lt;pre class=&quot;highlight&quot;&gt;&lt;code&gt;&lt;span class=&quot;c&quot;&gt;# Create directory and deactivate any active virtual env&lt;/span&gt;
+&lt;span class=&quot;nb&quot;&gt;mkdir &lt;/span&gt;test_python_ver
+&lt;span class=&quot;nb&quot;&gt;cd &lt;/span&gt;test_python_ver
+deactivate
+
+&lt;span class=&quot;c&quot;&gt;# Install the specific patch version to verify compatibility&lt;/span&gt;
+pyenv &lt;span class=&quot;nb&quot;&gt;install &lt;/span&gt;3.10.12
+pyenv &lt;span class=&quot;nb&quot;&gt;local &lt;/span&gt;3.10.12
+
+&lt;span class=&quot;c&quot;&gt;# Confirm the Python version&lt;/span&gt;
+pyenv version
+python &lt;span class=&quot;nt&quot;&gt;--version&lt;/span&gt;
+python3 &lt;span class=&quot;nt&quot;&gt;--version&lt;/span&gt;
+
+&lt;span class=&quot;c&quot;&gt;# Create and activate a virtual environment&lt;/span&gt;
+python &lt;span class=&quot;nt&quot;&gt;-m&lt;/span&gt; venv testvenv
+&lt;span class=&quot;nb&quot;&gt;source &lt;/span&gt;testvenv/bin/activate
+
+&lt;span class=&quot;c&quot;&gt;# Install the pinned poetry version&lt;/span&gt;
+pip &lt;span class=&quot;nb&quot;&gt;install &lt;/span&gt;&lt;span class=&quot;nv&quot;&gt;poetry&lt;/span&gt;&lt;span class=&quot;o&quot;&gt;==&lt;/span&gt;1.5.1
+
+&lt;span class=&quot;c&quot;&gt;# Verify it installed into the venv&lt;/span&gt;
+testvenv/bin/python &lt;span class=&quot;nt&quot;&gt;-m&lt;/span&gt; poetry &lt;span class=&quot;nt&quot;&gt;--version&lt;/span&gt;
+
+&lt;span class=&quot;c&quot;&gt;# Clone the repo and check out the dev branch&lt;/span&gt;
+git clone &lt;span class=&quot;o&quot;&gt;{&lt;/span&gt;repo_url&lt;span class=&quot;o&quot;&gt;}&lt;/span&gt;
+&lt;span class=&quot;nb&quot;&gt;cd&lt;/span&gt; &lt;span class=&quot;o&quot;&gt;{&lt;/span&gt;repo_dir&lt;span class=&quot;o&quot;&gt;}&lt;/span&gt;
+git checkout dev
+
+&lt;span class=&quot;c&quot;&gt;# Install packages with poetry&lt;/span&gt;
+poetry &lt;span class=&quot;nb&quot;&gt;env &lt;/span&gt;use 3.10
+poetry &lt;span class=&quot;nb&quot;&gt;install&lt;/span&gt;
+
+&lt;span class=&quot;c&quot;&gt;# Inject required env vars and run&lt;/span&gt;
+&lt;span class=&quot;nb&quot;&gt;export &lt;/span&gt;&lt;span class=&quot;nv&quot;&gt;SOME_KEY&lt;/span&gt;&lt;span class=&quot;o&quot;&gt;=&lt;/span&gt;value
+poetry run start
+&lt;/code&gt;&lt;/pre&gt;&lt;/div&gt;&lt;/div&gt;</content><author><name>Sea Jung</name></author><category term="done" /><summary type="html">Goal Help a new teammate get the project running locally. Looked into how teams share dev environments — the consensus seems to be “the architect just decides the setup.” So I’ll do that.</summary></entry><entry xml:lang="ko"><title type="html">이미 구축한 ingress-nginx 환경에 https 인증서 붙이기</title><link href="http://localhost:4000/http-to-https.html" rel="alternate" type="text/html" title="이미 구축한 ingress-nginx 환경에 https 인증서 붙이기" /><published>2023-12-01T00:00:00+09:00</published><updated>2023-12-01T00:00:00+09:00</updated><id>http://localhost:4000/http-to-https</id><content type="html" xml:base="http://localhost:4000/http-to-https.html">&lt;h2 id=&quot;요약&quot;&gt;요약&lt;/h2&gt;
+&lt;ul&gt;
+  &lt;li&gt;External DNS가 설치되어 있어야 한다.&lt;/li&gt;
+  &lt;li&gt;AWS Certificate Manager console에서 인증서를 만든다.&lt;/li&gt;
+  &lt;li&gt;https://kubernetes.github.io/ingress-nginx/deploy/#aws 를 참고했다.&lt;/li&gt;
+  &lt;li&gt;deploy.yaml파일을 다운받은 후 열어서 &lt;code class=&quot;language-plaintext highlighter-rouge&quot;&gt;VPC CIDR&lt;/code&gt;과 &lt;code class=&quot;language-plaintext highlighter-rouge&quot;&gt;SSL/TLS 인증서의 ARN&lt;/code&gt; 만 수정하고 k apply -f 로 적용한다.&lt;/li&gt;
+  &lt;li&gt;이후 원하는 Ingress를 등록하면 알아서 https 설정과 http &amp;gt; https 리다이렉트를 수행한다.&lt;/li&gt;
+&lt;/ul&gt;
+
+&lt;h2 id=&quot;하고자-하는-작업&quot;&gt;하고자 하는 작업&lt;/h2&gt;
+&lt;ul&gt;
+  &lt;li&gt;인그레스와 인그레스 컨트롤러를 사용하고 있으면, SSL/TLS 설정을 인그레스 컨트롤러에서 해주면 된다.&lt;/li&gt;
+  &lt;li&gt;현재 EKS 는 ingress-nginx(ingress와 ingress controller, configmap 등 많은 오브젝트들로 이루어져 있음) External DNS 로 구성되어 있으니 여기에 맞게 적용한다.&lt;/li&gt;
+&lt;/ul&gt;
+
+&lt;h2 id=&quot;인증서-만들기&quot;&gt;인증서 만들기&lt;/h2&gt;
+&lt;ul&gt;
+  &lt;li&gt;Route 53에 등록하여 쓰고 있는 DNS에 SSL/TLS 인증서를 발급한다.&lt;/li&gt;
+  &lt;li&gt;AWS Certificate Manager console에서 ‘인증서 요청’을 클릭한다.&lt;/li&gt;
+  &lt;li&gt;서브도메인들을 모두 서빙해야 하므로 *.{도메인 이름}.com 으로 등록하고,검증 방법을 ‘DNS 인증’ 으로 선택한 후 요청을 마친다.&lt;/li&gt;
+  &lt;li&gt;인증서 요청을 마친 페이지에서 cname 등록을 통한 검증 절차를 거치면 곧바로 발급된다.&lt;/li&gt;
+&lt;/ul&gt;
+
+&lt;p&gt;Ingress 추가하기&lt;/p&gt;
+&lt;ul&gt;
+  &lt;li&gt;원하는 ingress를 추가하면 External DNS가 cname 을 추가해주고, 도메인이 같은 애면 ingress-nginx가 모니터링하며 인증서도 붙여주고 리다이렉트도 해준다.&lt;/li&gt;
+  &lt;li&gt;하기와 같은 형태로 파일을 만들었다.
+```
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+annotations:
+  kubernetes.io/ingress.class: alb
+  nginx.ingress.kubernetes.io/cors-allow-methods: PUT, POST, GET, OPTIONS
+  nginx.ingress.kubernetes.io/cors-allow-origin: http://*.whatever.com
+  nginx.ingress.kubernetes.io/enable-cors: “true”
+  nginx.ingress.kubernetes.io/ssl-passthrough: “true”
+name: ingress-nginx
+namespace: whatever
+spec:
+ingressClassName: nginx
+rules:
+    &lt;ul&gt;
+      &lt;li&gt;host: whatever-dev.whatever.com
+http:
+  paths:
+        &lt;ul&gt;
+          &lt;li&gt;backend:
+  service:
+    name: whatever-whatever-app-service
+    port:
+      number: 8080
+path: /
+pathType: Prefix&lt;/li&gt;
+        &lt;/ul&gt;
+      &lt;/li&gt;
+      &lt;li&gt;host: whatever-dev2.whatever.com
+http:
+  paths:
+        &lt;ul&gt;
+          &lt;li&gt;backend:
+  service:
+    name: whatever-whatever-app-service
+    port:
+      number: 8080
+path: /
+pathType: Prefix
+```&lt;/li&gt;
+        &lt;/ul&gt;
+      &lt;/li&gt;
+    &lt;/ul&gt;
+  &lt;/li&gt;
+&lt;/ul&gt;
+
+&lt;h2 id=&quot;이후의-내용들은-모두-삽질의-기록이라-볼-필요가-없는데-미래의-내가-심심해서-볼-수도-있으니까-남겨둔다&quot;&gt;이후의 내용들은 모두 삽질의 기록이라 볼 필요가 없는데, 미래의 내가 심심해서 볼 수도 있으니까 남겨둔다.&lt;/h2&gt;
+&lt;ul&gt;
+  &lt;li&gt;https로 접속이 되길래 다 된 줄 알았는데 http 가 접속이 안되어 설정을 이리저리 만지다보니 tls termination 관련해서 too many redirect 지옥에서 뻉뺑 돌았다.&lt;/li&gt;
+  &lt;li&gt;추상화의 추상화라 편하게 쓸 수 있는 쿠버네티스지만 쉽게만 되지는 않는다.&lt;/li&gt;
+  &lt;li&gt;https://fastapi.tiangolo.com/deployment/https/ 여기 설명이 친절하고 좋았다.&lt;/li&gt;
+  &lt;li&gt;눈감고 코끼리 만들려던 내 잘못이다. 네트웍 기본기를 다지는 계기가 되었다.
+    &lt;div class=&quot;language-plaintext highlighter-rouge&quot;&gt;&lt;div class=&quot;highlight&quot;&gt;&lt;pre class=&quot;highlight&quot;&gt;&lt;code&gt;nginx.ingress.kubernetes.io/force-ssl-redirect: &quot;true&quot;
+nginx.ingress.kubernetes.io/ssl-passthrough: &quot;true&quot;
+&lt;/code&gt;&lt;/pre&gt;&lt;/div&gt;    &lt;/div&gt;
+  &lt;/li&gt;
+  &lt;li&gt;위의 두 설정이 충돌한 것도 원인이었고, deployment에서 “나 여기로 보낼께” 하고 정해놓은 포트 이름을 정작 컨테이너에서는 정의해두지 않아서 no response가 뜬 것도 원인이었다.&lt;/li&gt;
+&lt;/ul&gt;
+
+&lt;p&gt;더보기 …….
+&lt;br /&gt;&lt;br /&gt;&lt;br /&gt;&lt;br /&gt;&lt;br /&gt;&lt;br /&gt;&lt;br /&gt;&lt;br /&gt;&lt;/p&gt;
+
+&lt;p&gt;수정 내용 (1) ingress-nginx-controller&lt;/p&gt;
+&lt;ul&gt;
+  &lt;li&gt;&lt;code class=&quot;language-plaintext highlighter-rouge&quot;&gt;인증서의 ARN&lt;/code&gt; 텍스트와, EKS 클러스터가 사용 중인 &lt;code class=&quot;language-plaintext highlighter-rouge&quot;&gt;VPC CIDR&lt;/code&gt; 이 필요하다.&lt;/li&gt;
+  &lt;li&gt;&lt;code class=&quot;language-plaintext highlighter-rouge&quot;&gt;k edit service ingress-nginx-controller&lt;/code&gt; 로 ingress controller를 수정한다.
+    &lt;ul&gt;
+      &lt;li&gt;annotation 에 아래의 여섯 줄을 한 줄도 빠짐없이 추가한다.
+        &lt;div class=&quot;language-plaintext highlighter-rouge&quot;&gt;&lt;div class=&quot;highlight&quot;&gt;&lt;pre class=&quot;highlight&quot;&gt;&lt;code&gt;annotation
+...
+service.beta.kubernetes.io/aws-load-balancer-backend-protocol: http
+service.beta.kubernetes.io/aws-load-balancer-connection-idle-timeout: &quot;60&quot;
+service.beta.kubernetes.io/aws-load-balancer-cross-zone-load-balancing-enabled: &quot;true&quot;
+service.beta.kubernetes.io/aws-load-balancer-ssl-cert: arn:aws:acm:XXXXXXXX # 인증서의 ARN
+service.beta.kubernetes.io/aws-load-balancer-ssl-ports: https
+service.beta.kubernetes.io/aws-load-balancer-type: nlb
+&lt;/code&gt;&lt;/pre&gt;&lt;/div&gt;        &lt;/div&gt;
+      &lt;/li&gt;
+      &lt;li&gt;ports에 아래의 값들을 한 줄도 빠짐없이 추가한다.
+```
+spec:
+…
+ports:&lt;/li&gt;
+      &lt;li&gt;appProtocol: http
+name: http
+nodePort: 30519 # 이 값은 수정하지 않는다.
+port: 80
+protocol: TCP
+targetPort: tohttps&lt;/li&gt;
+      &lt;li&gt;appProtocol: https
+name: https
+nodePort: 30907 # 이 값은 수정하지 않는다.
+port: 443
+protocol: TCP
+targetPort: http  # 이거 빠지면 400 Bad Request “HTTP request was sent to HTTPS port” 발생함
+```&lt;/li&gt;
+    &lt;/ul&gt;
+  &lt;/li&gt;
+&lt;/ul&gt;
+
+&lt;h2 id=&quot;수정-내용-2-deployment&quot;&gt;수정 내용 (2) deployment&lt;/h2&gt;
+&lt;ul&gt;
+  &lt;li&gt;포트를 더 열어줘야 한다.
+    &lt;div class=&quot;language-plaintext highlighter-rouge&quot;&gt;&lt;div class=&quot;highlight&quot;&gt;&lt;pre class=&quot;highlight&quot;&gt;&lt;code&gt;# previous
+...
+      name: controller
+      ports:
+      - containerPort: 80
+        name: http
+        protocol: TCP
+      - containerPort: 443
+        name: https
+        protocol: TCP
+      - containerPort: 8443
+        name: webhook
+        protocol: TCP
+...
+# to be
+...
+      name: controller
+      ports:
+      - containerPort: 80
+        name: http
+        protocol: TCP
+      - containerPort: 80
+        name: https
+        protocol: TCP
+      - containerPort: 2443
+        name: tohttps
+        protocol: TCP
+      - containerPort: 8443
+        name: webhook
+        protocol: TCP
+...
+&lt;/code&gt;&lt;/pre&gt;&lt;/div&gt;    &lt;/div&gt;
+  &lt;/li&gt;
+&lt;/ul&gt;
+
+&lt;h2 id=&quot;수정-내용-3-configmap&quot;&gt;수정 내용 (3) configmap&lt;/h2&gt;
+&lt;ul&gt;
+  &lt;li&gt;&lt;code class=&quot;language-plaintext highlighter-rouge&quot;&gt;k edit configmap ingress-nginx-controller&lt;/code&gt; 로 configmap을 수정한다.
+    &lt;div class=&quot;language-plaintext highlighter-rouge&quot;&gt;&lt;div class=&quot;highlight&quot;&gt;&lt;pre class=&quot;highlight&quot;&gt;&lt;code&gt;allow-snippet-annotations: &quot;true&quot;
+http-snippet: |
+  server {
+    listen 2443;
+    return 308 https://$host$request_uri;
+  }
+proxy-real-ip-cidr: 10.XXXXX #VPC의 CIDR
+use-forwarded-headers: &quot;true&quot;
+&lt;/code&gt;&lt;/pre&gt;&lt;/div&gt;    &lt;/div&gt;
+    &lt;p&gt;결과
+-&lt;/p&gt;
+  &lt;/li&gt;
+  &lt;li&gt;EC2 &amp;gt; 로드밸런서 &amp;gt; ingress-nginx 가 들고 있는 DNS 이름 클릭 &amp;gt; 리스너에 들어가면, TLS:443 포트에 보안 정책과 기본 SSL/TLS 인증서가 붙어있다.&lt;/li&gt;
+  &lt;li&gt;https에서 too many redirect 에러가 발생한다.&lt;/li&gt;
+&lt;/ul&gt;
+
+&lt;div class=&quot;language-plaintext highlighter-rouge&quot;&gt;&lt;div class=&quot;highlight&quot;&gt;&lt;pre class=&quot;highlight&quot;&gt;&lt;code&gt;wget https://raw.githubusercontent.com/kubernetes/ingress-nginx/controller-v1.8.2/deploy/static/provider/aws/nlb-with-tls-termination/deploy.yaml
+&lt;/code&gt;&lt;/pre&gt;&lt;/div&gt;&lt;/div&gt;
+&lt;p&gt;위의 명령어를 진행한 후 cidr과 acm arn을 실제 값으로 치환한다. 그런 다음 적용을 해보면, 부분적으로 적용한다고 해놓고 미흡했던 것들이 추가로 적용된다.&lt;/p&gt;
+&lt;div class=&quot;language-plaintext highlighter-rouge&quot;&gt;&lt;div class=&quot;highlight&quot;&gt;&lt;pre class=&quot;highlight&quot;&gt;&lt;code&gt;Warning: resource namespaces/ingress-nginx is missing the kubectl.kubernetes.io/last-applied-configuration annotation which is required by kubectl apply. kubectl apply should only be used on resources created declaratively by either kubectl create --save-config or kubectl apply. The missing annotation will be patched automatically.
+namespace/ingress-nginx configured
+serviceaccount/ingress-nginx created
+serviceaccount/ingress-nginx-admission created
+role.rbac.authorization.k8s.io/ingress-nginx created
+role.rbac.authorization.k8s.io/ingress-nginx-admission created
+Warning: resource clusterroles/ingress-nginx is missing the kubectl.kubernetes.io/last-applied-configuration annotation which is required by kubectl apply. kubectl apply should only be used on resources created declaratively by either kubectl create --save-config or kubectl apply. The missing annotation will be patched automatically.
+clusterrole.rbac.authorization.k8s.io/ingress-nginx configured
+clusterrole.rbac.authorization.k8s.io/ingress-nginx-admission created
+rolebinding.rbac.authorization.k8s.io/ingress-nginx created
+rolebinding.rbac.authorization.k8s.io/ingress-nginx-admission created
+Warning: resource clusterrolebindings/ingress-nginx is missing the kubectl.kubernetes.io/last-applied-configuration annotation which is required by kubectl apply. kubectl apply should only be used on resources created declaratively by either kubectl create --save-config or kubectl apply. The missing annotation will be patched automatically.
+clusterrolebinding.rbac.authorization.k8s.io/ingress-nginx configured
+clusterrolebinding.rbac.authorization.k8s.io/ingress-nginx-admission created
+configmap/ingress-nginx-controller created
+service/ingress-nginx-controller created
+service/ingress-nginx-controller-admission created
+deployment.apps/ingress-nginx-controller created
+job.batch/ingress-nginx-admission-create created
+job.batch/ingress-nginx-admission-patch created
+Warning: resource ingressclasses/nginx is missing the kubectl.kubernetes.io/last-applied-configuration annotation which is required by kubectl apply. kubectl apply should only be used on resources created declaratively by either kubectl create --save-config or kubectl apply. The missing annotation will be patched automatically.
+ingressclass.networking.k8s.io/nginx configured
+Warning: resource validatingwebhookconfigurations/ingress-nginx-admission is missing the kubectl.kubernetes.io/last-applied-configuration annotation which is required by kubectl apply. kubectl apply should only be used on resources created declaratively by either kubectl create --save-config or kubectl apply. The missing annotation will be patched automatically.
+validatingwebhookconfiguration.admissionregistration.k8s.io/ingress-nginx-admission configured
+&lt;/code&gt;&lt;/pre&gt;&lt;/div&gt;&lt;/div&gt;
+
+&lt;h2 id=&quot;결론&quot;&gt;결론&lt;/h2&gt;
+&lt;ul&gt;
+  &lt;li&gt;재야의 고수들이 만들어논 헬름 차트를 손으로 옮길 생각을 하지 말자.&lt;/li&gt;
+&lt;/ul&gt;</content><author><name>Sea Jung</name></author><category term="done" /><summary type="html">요약 External DNS가 설치되어 있어야 한다. AWS Certificate Manager console에서 인증서를 만든다. https://kubernetes.github.io/ingress-nginx/deploy/#aws 를 참고했다. deploy.yaml파일을 다운받은 후 열어서 VPC CIDR과 SSL/TLS 인증서의 ARN 만 수정하고 k apply -f 로 적용한다. 이후 원하는 Ingress를 등록하면 알아서 https 설정과 http &amp;gt; https 리다이렉트를 수행한다.</summary></entry><entry xml:lang="en"><title type="html">Adding an HTTPS Certificate to an Existing ingress-nginx Setup</title><link href="http://localhost:4000/http-to-https-en.html" rel="alternate" type="text/html" title="Adding an HTTPS Certificate to an Existing ingress-nginx Setup" /><published>2023-12-01T00:00:00+09:00</published><updated>2023-12-01T00:00:00+09:00</updated><id>http://localhost:4000/http-to-https-en</id><content type="html" xml:base="http://localhost:4000/http-to-https-en.html">&lt;h2 id=&quot;summary&quot;&gt;Summary&lt;/h2&gt;
+&lt;ul&gt;
+  &lt;li&gt;External DNS must already be installed.&lt;/li&gt;
+  &lt;li&gt;Create a certificate in AWS Certificate Manager.&lt;/li&gt;
+  &lt;li&gt;Reference: https://kubernetes.github.io/ingress-nginx/deploy/#aws&lt;/li&gt;
+  &lt;li&gt;Download &lt;code class=&quot;language-plaintext highlighter-rouge&quot;&gt;deploy.yaml&lt;/code&gt;, replace &lt;code class=&quot;language-plaintext highlighter-rouge&quot;&gt;VPC CIDR&lt;/code&gt; and the &lt;code class=&quot;language-plaintext highlighter-rouge&quot;&gt;SSL/TLS certificate ARN&lt;/code&gt;, then apply with &lt;code class=&quot;language-plaintext highlighter-rouge&quot;&gt;k apply -f&lt;/code&gt;.&lt;/li&gt;
+  &lt;li&gt;After that, any Ingress you register will automatically get HTTPS and HTTP→HTTPS redirect.&lt;/li&gt;
+&lt;/ul&gt;
+
+&lt;h2 id=&quot;what-were-trying-to-do&quot;&gt;What We’re Trying to Do&lt;/h2&gt;
+&lt;ul&gt;
+  &lt;li&gt;When using Ingress + Ingress Controller, SSL/TLS should be configured at the Ingress Controller level.&lt;/li&gt;
+  &lt;li&gt;The current EKS setup uses ingress-nginx + External DNS.&lt;/li&gt;
+&lt;/ul&gt;
+
+&lt;h2 id=&quot;creating-the-certificate&quot;&gt;Creating the Certificate&lt;/h2&gt;
+&lt;ul&gt;
+  &lt;li&gt;Issue an SSL/TLS certificate for your DNS in Route 53.&lt;/li&gt;
+  &lt;li&gt;In AWS Certificate Manager, click “Request Certificate”.&lt;/li&gt;
+  &lt;li&gt;Register as &lt;code class=&quot;language-plaintext highlighter-rouge&quot;&gt;*.{domain}.com&lt;/code&gt; to cover all subdomains, choose DNS validation, and complete the request.&lt;/li&gt;
+  &lt;li&gt;CNAME validation via DNS → certificate is issued immediately.&lt;/li&gt;
+&lt;/ul&gt;
+
+&lt;p&gt;Adding an Ingress&lt;/p&gt;
+&lt;ul&gt;
+  &lt;li&gt;Add an Ingress → External DNS adds a CNAME → ingress-nginx attaches the cert and handles redirects automatically.
+```yaml
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+annotations:
+  kubernetes.io/ingress.class: alb
+  nginx.ingress.kubernetes.io/cors-allow-methods: PUT, POST, GET, OPTIONS
+  nginx.ingress.kubernetes.io/cors-allow-origin: http://*.whatever.com
+  nginx.ingress.kubernetes.io/enable-cors: “true”
+  nginx.ingress.kubernetes.io/ssl-passthrough: “true”
+name: ingress-nginx
+namespace: whatever
+spec:
+ingressClassName: nginx
+rules:
+    &lt;ul&gt;
+      &lt;li&gt;host: whatever-dev.whatever.com
+http:
+  paths:
+        &lt;ul&gt;
+          &lt;li&gt;backend:
+  service:
+    name: whatever-whatever-app-service
+    port:
+      number: 8080
+path: /
+pathType: Prefix
+```&lt;/li&gt;
+        &lt;/ul&gt;
+      &lt;/li&gt;
+    &lt;/ul&gt;
+  &lt;/li&gt;
+&lt;/ul&gt;
+
+&lt;h2 id=&quot;what-follows-is-a-record-of-all-the-wrong-turns-i-took--you-probably-dont-need-to-read-it-but-future-me-might-be-bored-enough-to-look&quot;&gt;What follows is a record of all the wrong turns I took — you probably don’t need to read it, but future-me might be bored enough to look.&lt;/h2&gt;
+&lt;ul&gt;
+  &lt;li&gt;HTTPS worked but HTTP didn’t. While fiddling with the config I got stuck in a “too many redirects” loop related to TLS termination.&lt;/li&gt;
+  &lt;li&gt;The culprit was a conflict between &lt;code class=&quot;language-plaintext highlighter-rouge&quot;&gt;force-ssl-redirect: &quot;true&quot;&lt;/code&gt; and &lt;code class=&quot;language-plaintext highlighter-rouge&quot;&gt;ssl-passthrough: &quot;true&quot;&lt;/code&gt;.&lt;/li&gt;
+  &lt;li&gt;There was also a port naming mismatch: the deployment said “send here” but the container hadn’t defined that port, causing “no response”.&lt;/li&gt;
+&lt;/ul&gt;
+
+&lt;p&gt;The actual fix: download the official deploy.yaml and apply it cleanly:&lt;/p&gt;
+&lt;div class=&quot;language-plaintext highlighter-rouge&quot;&gt;&lt;div class=&quot;highlight&quot;&gt;&lt;pre class=&quot;highlight&quot;&gt;&lt;code&gt;wget https://raw.githubusercontent.com/kubernetes/ingress-nginx/controller-v1.8.2/deploy/static/provider/aws/nlb-with-tls-termination/deploy.yaml
+&lt;/code&gt;&lt;/pre&gt;&lt;/div&gt;&lt;/div&gt;
+&lt;p&gt;Replace the CIDR and ACM ARN values with your actual values, then &lt;code class=&quot;language-plaintext highlighter-rouge&quot;&gt;k apply -f deploy.yaml&lt;/code&gt;.&lt;/p&gt;
+
+&lt;p&gt;Manual edits needed (if not using the yaml approach):&lt;/p&gt;
+
+&lt;p&gt;&lt;strong&gt;(1) ingress-nginx-controller Service&lt;/strong&gt;
+&lt;code class=&quot;language-plaintext highlighter-rouge&quot;&gt;k edit service ingress-nginx-controller&lt;/code&gt; — add these 6 annotations:&lt;/p&gt;
+&lt;div class=&quot;language-plaintext highlighter-rouge&quot;&gt;&lt;div class=&quot;highlight&quot;&gt;&lt;pre class=&quot;highlight&quot;&gt;&lt;code&gt;service.beta.kubernetes.io/aws-load-balancer-backend-protocol: http
+service.beta.kubernetes.io/aws-load-balancer-connection-idle-timeout: &quot;60&quot;
+service.beta.kubernetes.io/aws-load-balancer-cross-zone-load-balancing-enabled: &quot;true&quot;
+service.beta.kubernetes.io/aws-load-balancer-ssl-cert: arn:aws:acm:XXXXXXXX
+service.beta.kubernetes.io/aws-load-balancer-ssl-ports: https
+service.beta.kubernetes.io/aws-load-balancer-type: nlb
+&lt;/code&gt;&lt;/pre&gt;&lt;/div&gt;&lt;/div&gt;
+&lt;p&gt;And update the ports spec:&lt;/p&gt;
+&lt;div class=&quot;language-plaintext highlighter-rouge&quot;&gt;&lt;div class=&quot;highlight&quot;&gt;&lt;pre class=&quot;highlight&quot;&gt;&lt;code&gt;spec:
+  ports:
+  - appProtocol: http
+    name: http
+    nodePort: 30519
+    port: 80
+    protocol: TCP
+    targetPort: tohttps
+  - appProtocol: https
+    name: https
+    nodePort: 30907
+    port: 443
+    protocol: TCP
+    targetPort: http  # missing this causes 400 &quot;HTTP request was sent to HTTPS port&quot;
+&lt;/code&gt;&lt;/pre&gt;&lt;/div&gt;&lt;/div&gt;
+
+&lt;p&gt;&lt;strong&gt;(2) Deployment&lt;/strong&gt;
+&lt;code class=&quot;language-plaintext highlighter-rouge&quot;&gt;k edit deployment ingress-nginx-controller&lt;/code&gt; — add the &lt;code class=&quot;language-plaintext highlighter-rouge&quot;&gt;tohttps&lt;/code&gt; port:&lt;/p&gt;
+&lt;div class=&quot;language-plaintext highlighter-rouge&quot;&gt;&lt;div class=&quot;highlight&quot;&gt;&lt;pre class=&quot;highlight&quot;&gt;&lt;code&gt;ports:
+- containerPort: 80
+  name: http
+  protocol: TCP
+- containerPort: 80
+  name: https
+  protocol: TCP
+- containerPort: 2443
+  name: tohttps
+  protocol: TCP
+- containerPort: 8443
+  name: webhook
+  protocol: TCP
+&lt;/code&gt;&lt;/pre&gt;&lt;/div&gt;&lt;/div&gt;
+
+&lt;p&gt;&lt;strong&gt;(3) ConfigMap&lt;/strong&gt;
+&lt;code class=&quot;language-plaintext highlighter-rouge&quot;&gt;k edit configmap ingress-nginx-controller&lt;/code&gt;:&lt;/p&gt;
+&lt;div class=&quot;language-plaintext highlighter-rouge&quot;&gt;&lt;div class=&quot;highlight&quot;&gt;&lt;pre class=&quot;highlight&quot;&gt;&lt;code&gt;allow-snippet-annotations: &quot;true&quot;
+http-snippet: |
+  server {
+    listen 2443;
+    return 308 https://$host$request_uri;
+  }
+proxy-real-ip-cidr: 10.XXXXX  # your VPC CIDR
+use-forwarded-headers: &quot;true&quot;
+&lt;/code&gt;&lt;/pre&gt;&lt;/div&gt;&lt;/div&gt;
+
+&lt;h2 id=&quot;conclusion&quot;&gt;Conclusion&lt;/h2&gt;
+&lt;ul&gt;
+  &lt;li&gt;Don’t try to hand-apply what’s already in a Helm chart. Just use the official deploy.yaml.&lt;/li&gt;
+&lt;/ul&gt;</content><author><name>Sea Jung</name></author><category term="done" /><summary type="html">Summary External DNS must already be installed. Create a certificate in AWS Certificate Manager. Reference: https://kubernetes.github.io/ingress-nginx/deploy/#aws Download deploy.yaml, replace VPC CIDR and the SSL/TLS certificate ARN, then apply with k apply -f. After that, any Ingress you register will automatically get HTTPS and HTTP→HTTPS redirect.</summary></entry></feed>

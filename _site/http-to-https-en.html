@@ -1,0 +1,284 @@
+<!DOCTYPE html>
+<html lang="en"><head>
+  <meta charset="utf-8" />
+  <meta http-equiv="X-UA-Compatible" content="IE=edge" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+
+  <title>Adding an HTTPS Certificate to an Existing ingress-nginx Setup</title><!-- Begin Jekyll SEO tag v2.7.1 -->
+<meta name="generator" content="Jekyll v3.9.2" />
+<meta property="og:title" content="Adding an HTTPS Certificate to an Existing ingress-nginx Setup" />
+<meta name="author" content="Sea Jung" />
+<meta property="og:locale" content="en" />
+<meta name="description" content="Summary External DNS must already be installed. Create a certificate in AWS Certificate Manager. Reference: https://kubernetes.github.io/ingress-nginx/deploy/#aws Download deploy.yaml, replace VPC CIDR and the SSL/TLS certificate ARN, then apply with k apply -f. After that, any Ingress you register will automatically get HTTPS and HTTP→HTTPS redirect." />
+<meta property="og:description" content="Summary External DNS must already be installed. Create a certificate in AWS Certificate Manager. Reference: https://kubernetes.github.io/ingress-nginx/deploy/#aws Download deploy.yaml, replace VPC CIDR and the SSL/TLS certificate ARN, then apply with k apply -f. After that, any Ingress you register will automatically get HTTPS and HTTP→HTTPS redirect." />
+<link rel="canonical" href="http://localhost:4000/http-to-https-en.html" />
+<meta property="og:url" content="http://localhost:4000/http-to-https-en.html" />
+<meta property="og:site_name" content="정세아입니다." />
+<meta property="og:type" content="article" />
+<meta property="article:published_time" content="2023-12-01T00:00:00+09:00" />
+<meta name="twitter:card" content="summary" />
+<meta property="twitter:title" content="Adding an HTTPS Certificate to an Existing ingress-nginx Setup" />
+<script type="application/ld+json">
+{"@type":"BlogPosting","mainEntityOfPage":{"@type":"WebPage","@id":"http://localhost:4000/http-to-https-en.html"},"description":"Summary External DNS must already be installed. Create a certificate in AWS Certificate Manager. Reference: https://kubernetes.github.io/ingress-nginx/deploy/#aws Download deploy.yaml, replace VPC CIDR and the SSL/TLS certificate ARN, then apply with k apply -f. After that, any Ingress you register will automatically get HTTPS and HTTP→HTTPS redirect.","headline":"Adding an HTTPS Certificate to an Existing ingress-nginx Setup","dateModified":"2023-12-01T00:00:00+09:00","datePublished":"2023-12-01T00:00:00+09:00","url":"http://localhost:4000/http-to-https-en.html","author":{"@type":"Person","name":"Sea Jung"},"@context":"https://schema.org"}</script>
+<!-- End Jekyll SEO tag -->
+<link type="application/atom+xml" rel="alternate" href="http://localhost:4000/feed.xml" title="정세아입니다." /><link rel="shortcut icon" type="image/x-icon" href="/logo.png" />
+  <link rel="stylesheet" href="/assets/css/main.css" />
+</head><body a="auto">
+    <div class="lang-switcher">
+      <span id="btn-ko" class="lang-btn" onclick="switchLang('ko')">KO</span>
+      <span class="lang-sep">|</span>
+      <span id="btn-en" class="lang-btn" onclick="switchLang('en')">EN</span>
+    </div>
+    <script>
+    (function() {
+      var lang = localStorage.getItem('preferredLang') || 'ko';
+      document.getElementById('btn-' + lang).classList.add('lang-active');
+
+      function applyLangToLists(l) {
+        document.querySelectorAll('.post-list-ko').forEach(function(el) { el.style.display = l === 'ko' ? '' : 'none'; });
+        document.querySelectorAll('.post-list-en').forEach(function(el) { el.style.display = l === 'en' ? '' : 'none'; });
+        document.querySelectorAll('.lang-ko').forEach(function(el) { el.style.display = l === 'ko' ? '' : 'none'; });
+        document.querySelectorAll('.lang-en').forEach(function(el) { el.style.display = l === 'en' ? '' : 'none'; });
+      }
+
+      document.addEventListener('DOMContentLoaded', function() { applyLangToLists(lang); });
+
+      window.switchLang = function(newLang) {
+        localStorage.setItem('preferredLang', newLang);
+        var target = newLang === 'en' ? window.__enUrl : window.__koUrl;
+        if (target) { location.href = target; }
+        else { applyLangToLists(newLang); document.getElementById('btn-ko').classList.toggle('lang-active', newLang === 'ko'); document.getElementById('btn-en').classList.toggle('lang-active', newLang === 'en'); }
+      };
+    })();
+    </script>
+    <main class="page-content" aria-label="Content">
+      <div class="w">
+        
+
+
+
+
+
+<script>
+window.__enUrl = "/http-to-https-en.html";
+window.__koUrl = "/http-to-https.html";
+window.__pageLang = "en";
+(function() {
+  var preferred = localStorage.getItem('preferredLang') || 'ko';
+  if (preferred === 'en' && window.__pageLang === 'ko') {
+    if (window.__enUrl) { location.replace(window.__enUrl); return; }
+    document.addEventListener('DOMContentLoaded', function() {
+      document.getElementById('no-translation-banner').hidden = false;
+    });
+  }
+  if (preferred === 'ko' && window.__pageLang === 'en' && window.__koUrl) {
+    location.replace(window.__koUrl);
+  }
+})();
+</script>
+
+<div id="no-translation-banner" class="lang-banner" hidden>
+  This content is only available in Korean and has not been translated yet.
+</div><a href="/">..</a><div class="post-wrapper">
+  <article class="post-body">
+    <p class="post-meta">
+      <time class="lang-ko" datetime="2023-12-01 00:00:00 +0900">2023.12.01, 2023년의 48주차</time>
+      <time class="lang-en" datetime="2023-12-01 00:00:00 +0900" style="display:none">2023.12.01, Week 48 of 2023</time>
+    </p>
+
+    <h1>Adding an HTTPS Certificate to an Existing ingress-nginx Setup</h1>
+
+    <h2 id="summary">Summary</h2>
+<ul>
+  <li>External DNS must already be installed.</li>
+  <li>Create a certificate in AWS Certificate Manager.</li>
+  <li>Reference: https://kubernetes.github.io/ingress-nginx/deploy/#aws</li>
+  <li>Download <code class="language-plaintext highlighter-rouge">deploy.yaml</code>, replace <code class="language-plaintext highlighter-rouge">VPC CIDR</code> and the <code class="language-plaintext highlighter-rouge">SSL/TLS certificate ARN</code>, then apply with <code class="language-plaintext highlighter-rouge">k apply -f</code>.</li>
+  <li>After that, any Ingress you register will automatically get HTTPS and HTTP→HTTPS redirect.</li>
+</ul>
+
+<h2 id="what-were-trying-to-do">What We’re Trying to Do</h2>
+<ul>
+  <li>When using Ingress + Ingress Controller, SSL/TLS should be configured at the Ingress Controller level.</li>
+  <li>The current EKS setup uses ingress-nginx + External DNS.</li>
+</ul>
+
+<h2 id="creating-the-certificate">Creating the Certificate</h2>
+<ul>
+  <li>Issue an SSL/TLS certificate for your DNS in Route 53.</li>
+  <li>In AWS Certificate Manager, click “Request Certificate”.</li>
+  <li>Register as <code class="language-plaintext highlighter-rouge">*.{domain}.com</code> to cover all subdomains, choose DNS validation, and complete the request.</li>
+  <li>CNAME validation via DNS → certificate is issued immediately.</li>
+</ul>
+
+<p>Adding an Ingress</p>
+<ul>
+  <li>Add an Ingress → External DNS adds a CNAME → ingress-nginx attaches the cert and handles redirects automatically.
+```yaml
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+annotations:
+  kubernetes.io/ingress.class: alb
+  nginx.ingress.kubernetes.io/cors-allow-methods: PUT, POST, GET, OPTIONS
+  nginx.ingress.kubernetes.io/cors-allow-origin: http://*.whatever.com
+  nginx.ingress.kubernetes.io/enable-cors: “true”
+  nginx.ingress.kubernetes.io/ssl-passthrough: “true”
+name: ingress-nginx
+namespace: whatever
+spec:
+ingressClassName: nginx
+rules:
+    <ul>
+      <li>host: whatever-dev.whatever.com
+http:
+  paths:
+        <ul>
+          <li>backend:
+  service:
+    name: whatever-whatever-app-service
+    port:
+      number: 8080
+path: /
+pathType: Prefix
+```</li>
+        </ul>
+      </li>
+    </ul>
+  </li>
+</ul>
+
+<h2 id="what-follows-is-a-record-of-all-the-wrong-turns-i-took--you-probably-dont-need-to-read-it-but-future-me-might-be-bored-enough-to-look">What follows is a record of all the wrong turns I took — you probably don’t need to read it, but future-me might be bored enough to look.</h2>
+<ul>
+  <li>HTTPS worked but HTTP didn’t. While fiddling with the config I got stuck in a “too many redirects” loop related to TLS termination.</li>
+  <li>The culprit was a conflict between <code class="language-plaintext highlighter-rouge">force-ssl-redirect: "true"</code> and <code class="language-plaintext highlighter-rouge">ssl-passthrough: "true"</code>.</li>
+  <li>There was also a port naming mismatch: the deployment said “send here” but the container hadn’t defined that port, causing “no response”.</li>
+</ul>
+
+<p>The actual fix: download the official deploy.yaml and apply it cleanly:</p>
+<div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>wget https://raw.githubusercontent.com/kubernetes/ingress-nginx/controller-v1.8.2/deploy/static/provider/aws/nlb-with-tls-termination/deploy.yaml
+</code></pre></div></div>
+<p>Replace the CIDR and ACM ARN values with your actual values, then <code class="language-plaintext highlighter-rouge">k apply -f deploy.yaml</code>.</p>
+
+<p>Manual edits needed (if not using the yaml approach):</p>
+
+<p><strong>(1) ingress-nginx-controller Service</strong>
+<code class="language-plaintext highlighter-rouge">k edit service ingress-nginx-controller</code> — add these 6 annotations:</p>
+<div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>service.beta.kubernetes.io/aws-load-balancer-backend-protocol: http
+service.beta.kubernetes.io/aws-load-balancer-connection-idle-timeout: "60"
+service.beta.kubernetes.io/aws-load-balancer-cross-zone-load-balancing-enabled: "true"
+service.beta.kubernetes.io/aws-load-balancer-ssl-cert: arn:aws:acm:XXXXXXXX
+service.beta.kubernetes.io/aws-load-balancer-ssl-ports: https
+service.beta.kubernetes.io/aws-load-balancer-type: nlb
+</code></pre></div></div>
+<p>And update the ports spec:</p>
+<div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>spec:
+  ports:
+  - appProtocol: http
+    name: http
+    nodePort: 30519
+    port: 80
+    protocol: TCP
+    targetPort: tohttps
+  - appProtocol: https
+    name: https
+    nodePort: 30907
+    port: 443
+    protocol: TCP
+    targetPort: http  # missing this causes 400 "HTTP request was sent to HTTPS port"
+</code></pre></div></div>
+
+<p><strong>(2) Deployment</strong>
+<code class="language-plaintext highlighter-rouge">k edit deployment ingress-nginx-controller</code> — add the <code class="language-plaintext highlighter-rouge">tohttps</code> port:</p>
+<div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>ports:
+- containerPort: 80
+  name: http
+  protocol: TCP
+- containerPort: 80
+  name: https
+  protocol: TCP
+- containerPort: 2443
+  name: tohttps
+  protocol: TCP
+- containerPort: 8443
+  name: webhook
+  protocol: TCP
+</code></pre></div></div>
+
+<p><strong>(3) ConfigMap</strong>
+<code class="language-plaintext highlighter-rouge">k edit configmap ingress-nginx-controller</code>:</p>
+<div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>allow-snippet-annotations: "true"
+http-snippet: |
+  server {
+    listen 2443;
+    return 308 https://$host$request_uri;
+  }
+proxy-real-ip-cidr: 10.XXXXX  # your VPC CIDR
+use-forwarded-headers: "true"
+</code></pre></div></div>
+
+<h2 id="conclusion">Conclusion</h2>
+<ul>
+  <li>Don’t try to hand-apply what’s already in a Helm chart. Just use the official deploy.yaml.</li>
+</ul>
+
+  </article>
+
+  <aside class="post-toc">
+    <div class="toc-sticky">
+      <div class="toc-title">목차</div>
+      <ul class="toc-list" id="toc-list"></ul>
+    </div>
+  </aside>
+</div>
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+  var article = document.querySelector('.post-body');
+  var tocList = document.getElementById('toc-list');
+
+  if (!article || !tocList) return;
+
+  var headings = article.querySelectorAll('h2, h3');
+  if (headings.length === 0) {
+    document.querySelector('.post-toc').style.display = 'none';
+    return;
+  }
+
+  headings.forEach(function(heading) {
+    if (!heading.id) {
+      heading.id = heading.textContent.trim()
+        .toLowerCase()
+        .replace(/\s+/g, '-')
+        .replace(/[^\w\-가-힣]/g, '');
+    }
+
+    var li = document.createElement('li');
+    li.className = 'toc-' + heading.tagName.toLowerCase();
+    var a = document.createElement('a');
+    a.href = '#' + heading.id;
+    a.textContent = heading.textContent;
+    li.appendChild(a);
+    tocList.appendChild(li);
+  });
+
+  var links = tocList.querySelectorAll('a');
+
+  window.addEventListener('scroll', function() {
+    var scrollPos = window.scrollY + 120;
+    var current = '';
+    headings.forEach(function(heading) {
+      if (heading.offsetTop <= scrollPos) current = heading.id;
+    });
+    links.forEach(function(link) {
+      link.classList.remove('active');
+      if (link.getAttribute('href') === '#' + current) link.classList.add('active');
+    });
+  });
+});
+</script>
+
+      </div>
+    </main>
+  </body>
+</html>

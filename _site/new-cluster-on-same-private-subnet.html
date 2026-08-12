@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html lang="ko"><head>
+  <meta charset="utf-8" />
+  <meta http-equiv="X-UA-Compatible" content="IE=edge" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+
+  <title>기존 private subnet에 새 클러스터 추가하기</title><!-- Begin Jekyll SEO tag v2.7.1 -->
+<meta name="generator" content="Jekyll v3.9.2" />
+<meta property="og:title" content="기존 private subnet에 새 클러스터 추가하기" />
+<meta name="author" content="Sea Jung" />
+<meta property="og:locale" content="ko" />
+<meta name="description" content="EKS 클러스터는 태그를 기준으로 본인이 쓸 수 있는 서브넷을 검색한다. 새 클러스터를 프라이빗 서브넷에 추가했다면, 그 서브넷들에 모두 태깅을 해주어야 한다. 지정한 private subnet들에 들어가 kubernetes.io/cluster/cluster-name 를 추가해준다. 참고 : https://repost.aws/ko/knowledge-center/eks-vpc-subnet-discovery" />
+<meta property="og:description" content="EKS 클러스터는 태그를 기준으로 본인이 쓸 수 있는 서브넷을 검색한다. 새 클러스터를 프라이빗 서브넷에 추가했다면, 그 서브넷들에 모두 태깅을 해주어야 한다. 지정한 private subnet들에 들어가 kubernetes.io/cluster/cluster-name 를 추가해준다. 참고 : https://repost.aws/ko/knowledge-center/eks-vpc-subnet-discovery" />
+<link rel="canonical" href="http://localhost:4000/new-cluster-on-same-private-subnet.html" />
+<meta property="og:url" content="http://localhost:4000/new-cluster-on-same-private-subnet.html" />
+<meta property="og:site_name" content="정세아입니다." />
+<meta property="og:type" content="article" />
+<meta property="article:published_time" content="2023-12-12T00:00:00+09:00" />
+<meta name="twitter:card" content="summary" />
+<meta property="twitter:title" content="기존 private subnet에 새 클러스터 추가하기" />
+<script type="application/ld+json">
+{"@type":"BlogPosting","mainEntityOfPage":{"@type":"WebPage","@id":"http://localhost:4000/new-cluster-on-same-private-subnet.html"},"description":"EKS 클러스터는 태그를 기준으로 본인이 쓸 수 있는 서브넷을 검색한다. 새 클러스터를 프라이빗 서브넷에 추가했다면, 그 서브넷들에 모두 태깅을 해주어야 한다. 지정한 private subnet들에 들어가 kubernetes.io/cluster/cluster-name 를 추가해준다. 참고 : https://repost.aws/ko/knowledge-center/eks-vpc-subnet-discovery","headline":"기존 private subnet에 새 클러스터 추가하기","dateModified":"2023-12-12T00:00:00+09:00","datePublished":"2023-12-12T00:00:00+09:00","url":"http://localhost:4000/new-cluster-on-same-private-subnet.html","author":{"@type":"Person","name":"Sea Jung"},"@context":"https://schema.org"}</script>
+<!-- End Jekyll SEO tag -->
+<link type="application/atom+xml" rel="alternate" href="http://localhost:4000/feed.xml" title="정세아입니다." /><link rel="shortcut icon" type="image/x-icon" href="/logo.png" />
+  <link rel="stylesheet" href="/assets/css/main.css" />
+</head><body a="auto">
+    <div class="lang-switcher">
+      <span id="btn-ko" class="lang-btn" onclick="switchLang('ko')">KO</span>
+      <span class="lang-sep">|</span>
+      <span id="btn-en" class="lang-btn" onclick="switchLang('en')">EN</span>
+    </div>
+    <script>
+    (function() {
+      var lang = localStorage.getItem('preferredLang') || 'ko';
+      document.getElementById('btn-' + lang).classList.add('lang-active');
+
+      function applyLangToLists(l) {
+        document.querySelectorAll('.post-list-ko').forEach(function(el) { el.style.display = l === 'ko' ? '' : 'none'; });
+        document.querySelectorAll('.post-list-en').forEach(function(el) { el.style.display = l === 'en' ? '' : 'none'; });
+        document.querySelectorAll('.lang-ko').forEach(function(el) { el.style.display = l === 'ko' ? '' : 'none'; });
+        document.querySelectorAll('.lang-en').forEach(function(el) { el.style.display = l === 'en' ? '' : 'none'; });
+      }
+
+      document.addEventListener('DOMContentLoaded', function() { applyLangToLists(lang); });
+
+      window.switchLang = function(newLang) {
+        localStorage.setItem('preferredLang', newLang);
+        var target = newLang === 'en' ? window.__enUrl : window.__koUrl;
+        if (target) { location.href = target; }
+        else { applyLangToLists(newLang); document.getElementById('btn-ko').classList.toggle('lang-active', newLang === 'ko'); document.getElementById('btn-en').classList.toggle('lang-active', newLang === 'en'); }
+      };
+    })();
+    </script>
+    <main class="page-content" aria-label="Content">
+      <div class="w">
+        
+
+
+
+
+
+<script>
+window.__enUrl = "/new-cluster-on-same-private-subnet-en.html";
+window.__koUrl = "/new-cluster-on-same-private-subnet.html";
+window.__pageLang = "ko";
+(function() {
+  var preferred = localStorage.getItem('preferredLang') || 'ko';
+  if (preferred === 'en' && window.__pageLang === 'ko') {
+    if (window.__enUrl) { location.replace(window.__enUrl); return; }
+    document.addEventListener('DOMContentLoaded', function() {
+      document.getElementById('no-translation-banner').hidden = false;
+    });
+  }
+  if (preferred === 'ko' && window.__pageLang === 'en' && window.__koUrl) {
+    location.replace(window.__koUrl);
+  }
+})();
+</script>
+
+<div id="no-translation-banner" class="lang-banner" hidden>
+  This content is only available in Korean and has not been translated yet.
+</div><a href="/">..</a><div class="post-wrapper">
+  <article class="post-body">
+    <p class="post-meta">
+      <time class="lang-ko" datetime="2023-12-12 00:00:00 +0900">2023.12.12, 2023년의 50주차</time>
+      <time class="lang-en" datetime="2023-12-12 00:00:00 +0900" style="display:none">2023.12.12, Week 50 of 2023</time>
+    </p>
+
+    <h1>기존 private subnet에 새 클러스터 추가하기</h1>
+
+    <ul>
+  <li>EKS 클러스터는 태그를 기준으로 본인이 쓸 수 있는 서브넷을 검색한다.</li>
+  <li>새 클러스터를 프라이빗 서브넷에 추가했다면, 그 서브넷들에 모두 태깅을 해주어야 한다.</li>
+  <li>지정한 private subnet들에 들어가 <code class="language-plaintext highlighter-rouge">kubernetes.io/cluster/cluster-name</code> 를 추가해준다.</li>
+  <li>참고 : https://repost.aws/ko/knowledge-center/eks-vpc-subnet-discovery</li>
+</ul>
+
+  </article>
+
+  <aside class="post-toc">
+    <div class="toc-sticky">
+      <div class="toc-title">목차</div>
+      <ul class="toc-list" id="toc-list"></ul>
+    </div>
+  </aside>
+</div>
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+  var article = document.querySelector('.post-body');
+  var tocList = document.getElementById('toc-list');
+
+  if (!article || !tocList) return;
+
+  var headings = article.querySelectorAll('h2, h3');
+  if (headings.length === 0) {
+    document.querySelector('.post-toc').style.display = 'none';
+    return;
+  }
+
+  headings.forEach(function(heading) {
+    if (!heading.id) {
+      heading.id = heading.textContent.trim()
+        .toLowerCase()
+        .replace(/\s+/g, '-')
+        .replace(/[^\w\-가-힣]/g, '');
+    }
+
+    var li = document.createElement('li');
+    li.className = 'toc-' + heading.tagName.toLowerCase();
+    var a = document.createElement('a');
+    a.href = '#' + heading.id;
+    a.textContent = heading.textContent;
+    li.appendChild(a);
+    tocList.appendChild(li);
+  });
+
+  var links = tocList.querySelectorAll('a');
+
+  window.addEventListener('scroll', function() {
+    var scrollPos = window.scrollY + 120;
+    var current = '';
+    headings.forEach(function(heading) {
+      if (heading.offsetTop <= scrollPos) current = heading.id;
+    });
+    links.forEach(function(link) {
+      link.classList.remove('active');
+      if (link.getAttribute('href') === '#' + current) link.classList.add('active');
+    });
+  });
+});
+</script>
+
+      </div>
+    </main>
+  </body>
+</html>

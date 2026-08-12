@@ -1,0 +1,240 @@
+<!DOCTYPE html>
+<html lang="ko"><head>
+  <meta charset="utf-8" />
+  <meta http-equiv="X-UA-Compatible" content="IE=edge" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+
+  <title>산업공학 졸업하고 SKT쇼핑몰 API 만들다가 갑자기 LLM에 입문하게 된 과정</title><!-- Begin Jekyll SEO tag v2.7.1 -->
+<meta name="generator" content="Jekyll v3.9.2" />
+<meta property="og:title" content="산업공학 졸업하고 SKT쇼핑몰 API 만들다가 갑자기 LLM에 입문하게 된 과정" />
+<meta name="author" content="Sea Jung" />
+<meta property="og:locale" content="ko" />
+<meta name="description" content="우리 팀장님 피셜.. 회사 만족도의 40%는 연봉이 결정하고, 30%는 업무가, 나머지 30%는 동료가 결정한다 하셨다." />
+<meta property="og:description" content="우리 팀장님 피셜.. 회사 만족도의 40%는 연봉이 결정하고, 30%는 업무가, 나머지 30%는 동료가 결정한다 하셨다." />
+<link rel="canonical" href="http://localhost:4000/text-embedding.html" />
+<meta property="og:url" content="http://localhost:4000/text-embedding.html" />
+<meta property="og:site_name" content="정세아입니다." />
+<meta property="og:type" content="article" />
+<meta property="article:published_time" content="2023-06-12T00:00:00+09:00" />
+<meta name="twitter:card" content="summary" />
+<meta property="twitter:title" content="산업공학 졸업하고 SKT쇼핑몰 API 만들다가 갑자기 LLM에 입문하게 된 과정" />
+<script type="application/ld+json">
+{"@type":"BlogPosting","mainEntityOfPage":{"@type":"WebPage","@id":"http://localhost:4000/text-embedding.html"},"description":"우리 팀장님 피셜.. 회사 만족도의 40%는 연봉이 결정하고, 30%는 업무가, 나머지 30%는 동료가 결정한다 하셨다.","headline":"산업공학 졸업하고 SKT쇼핑몰 API 만들다가 갑자기 LLM에 입문하게 된 과정","dateModified":"2023-06-12T00:00:00+09:00","datePublished":"2023-06-12T00:00:00+09:00","url":"http://localhost:4000/text-embedding.html","author":{"@type":"Person","name":"Sea Jung"},"@context":"https://schema.org"}</script>
+<!-- End Jekyll SEO tag -->
+<link type="application/atom+xml" rel="alternate" href="http://localhost:4000/feed.xml" title="정세아입니다." /><link rel="shortcut icon" type="image/x-icon" href="/logo.png" />
+  <link rel="stylesheet" href="/assets/css/main.css" />
+</head><body a="auto">
+    <div class="lang-switcher">
+      <span id="btn-ko" class="lang-btn" onclick="switchLang('ko')">KO</span>
+      <span class="lang-sep">|</span>
+      <span id="btn-en" class="lang-btn" onclick="switchLang('en')">EN</span>
+    </div>
+    <script>
+    (function() {
+      var lang = localStorage.getItem('preferredLang') || 'ko';
+      document.getElementById('btn-' + lang).classList.add('lang-active');
+
+      function applyLangToLists(l) {
+        document.querySelectorAll('.post-list-ko').forEach(function(el) { el.style.display = l === 'ko' ? '' : 'none'; });
+        document.querySelectorAll('.post-list-en').forEach(function(el) { el.style.display = l === 'en' ? '' : 'none'; });
+        document.querySelectorAll('.lang-ko').forEach(function(el) { el.style.display = l === 'ko' ? '' : 'none'; });
+        document.querySelectorAll('.lang-en').forEach(function(el) { el.style.display = l === 'en' ? '' : 'none'; });
+      }
+
+      document.addEventListener('DOMContentLoaded', function() { applyLangToLists(lang); });
+
+      window.switchLang = function(newLang) {
+        localStorage.setItem('preferredLang', newLang);
+        var target = newLang === 'en' ? window.__enUrl : window.__koUrl;
+        if (target) { location.href = target; }
+        else { applyLangToLists(newLang); document.getElementById('btn-ko').classList.toggle('lang-active', newLang === 'ko'); document.getElementById('btn-en').classList.toggle('lang-active', newLang === 'en'); }
+      };
+    })();
+    </script>
+    <main class="page-content" aria-label="Content">
+      <div class="w">
+        
+
+
+
+
+
+<script>
+window.__enUrl = "/text-embedding-en.html";
+window.__koUrl = "/text-embedding.html";
+window.__pageLang = "ko";
+(function() {
+  var preferred = localStorage.getItem('preferredLang') || 'ko';
+  if (preferred === 'en' && window.__pageLang === 'ko') {
+    if (window.__enUrl) { location.replace(window.__enUrl); return; }
+    document.addEventListener('DOMContentLoaded', function() {
+      document.getElementById('no-translation-banner').hidden = false;
+    });
+  }
+  if (preferred === 'ko' && window.__pageLang === 'en' && window.__koUrl) {
+    location.replace(window.__koUrl);
+  }
+})();
+</script>
+
+<div id="no-translation-banner" class="lang-banner" hidden>
+  This content is only available in Korean and has not been translated yet.
+</div><a href="/">..</a><div class="post-wrapper">
+  <article class="post-body">
+    <p class="post-meta">
+      <time class="lang-ko" datetime="2023-06-12 00:00:00 +0900">2023.06.12, 2023년의 24주차</time>
+      <time class="lang-en" datetime="2023-06-12 00:00:00 +0900" style="display:none">2023.06.12, Week 24 of 2023</time>
+    </p>
+
+    <h1>산업공학 졸업하고 SKT쇼핑몰 API 만들다가 갑자기 LLM에 입문하게 된 과정</h1>
+
+    <p>우리 팀장님 피셜.. 회사 만족도의 40%는 연봉이 결정하고, 30%는 업무가, 나머지 30%는 동료가 결정한다 하셨다.</p>
+
+<p>4:3:3 중 그 어느 것도 탁월하게 만족되지는 않았었는데
+갑자기 3할이 LLM으로 채워졌다.</p>
+
+<p>갑작스럽게 세상에 쏟아져나온 GPT 덕분이었다. (공부하고 나니 너무나 차근차근 확장되어 온 분야임)</p>
+
+<h1 id="발단">발단</h1>
+<p>“우리도 오픈AI로 뭐 하나 해보자” 라는 대표님의 한 마디가 구전되고 구전되어 말단 사원인 내게 전달되었고, 그래서 난 어느날 갑자기 OpenAI API로 서비스를 구현해서 오픈했다.</p>
+
+<p>제공 데이터 : 메타 광고 집행 가이드  <br />
+구현 방법 : 메타 Q&amp;A 및 도큐먼트 크롤링 &gt; kobert 임베딩 &gt; pinecone에 업로드 &gt; Semantic search 진행 후 아주 기초적인 Prompt Engineering과 함께 3.5에 제공   <br />
+참고 아티클 1: https://www.mlq.ai/gpt-4-pinecone-website-ai-assistant/  <br />
+참고 아티클 2: https://www.youtube.com/watch?v=2FeymQoKvrk</p>
+
+<p><img src="..\assets\image\IMG_9807.JPG" alt="광고팀 동기들과 깔깔거리며 오픈함" /></p>
+
+<p><br /><br /><br /><br /></p>
+<h1 id="전개">전개</h1>
+
+<h4 id="회사가-쪼개졌다-쪼개진-회사로-옮겨왔다">회사가 쪼개졌다. 쪼개진 회사로 옮겨왔다.</h4>
+<h4 id="여러-키워드들에-익숙해졌다-키워드는-다음과-같다-a100은-아니더라도-koalpaca-8bit는-돌릴-수-있는-로컬서버를-적극-활용했다">여러 키워드들에 익숙해졌다. 키워드는 다음과 같다. A100은 아니더라도 koalpaca 8bit는 돌릴 수 있는 로컬서버를 적극 활용했다.</h4>
+<ul>
+  <li>LLM
+    <ul>
+      <li>Vector Embedding</li>
+      <li>Chat Creation</li>
+    </ul>
+  </li>
+  <li>Vector DB</li>
+  <li>Cosine similarity</li>
+  <li>Prompt Engineering
+    <h4 id="우후죽순-chat-gpt-시장에서-노하우-있는-애들-이-되려면-다음의-연구를-해야-한다">우후죽순 Chat GPT 시장에서 “노하우 있는 애들” 이 되려면 다음의 연구를 해야 한다.</h4>
+  </li>
+  <li>LLM 선택</li>
+  <li>LLM에 대한 Fine Tuning(Prompt tuning)</li>
+  <li>Vector DB에 대한 Semantic Search, Hybrid Search의 최적 파라미터</li>
+</ul>
+
+<h4 id="최근-한-달간-다음과-같은-찍먹을-진행했다">최근 한 달간 다음과 같은 찍먹을 진행했다.</h4>
+<p><img src="..\assets\image\nyam.png" alt="찍먹.draw.io" /></p>
+
+<p><br /><br /><br /><br /></p>
+<h1 id="위기">위기</h1>
+
+<h4 id="1">#1</h4>
+<p>하나를 공부하고 나면 얻는 건, “1만큼의 지식”이 아니라 “내가 모르는 게 10가지라는 사실”이었다.  <br />
+이 현상은 아마 내가 100가지를 공부한다 해도 달라지지 않을 것이다.  <br />
+때아닌 직업가치관검사와 무료사주팔자 성격풀이(?)를 진행했다..  <br />
+<img src="..\assets\image\job1.png" alt="job1" />  <br />
+<img src="..\assets\image\job2.png" alt="job2" />  <br />
+개발자가 추천직업에 있다니… 개발이랑 안 맞는 것 같아요 를 유행어로 밀고있는데.
+이런 걸 하고 있는 걸 보니 바쁘다 바쁘다 하면서 한가한 게 틀림없다.</p>
+
+<h4 id="2">#2</h4>
+<p>대표님만큼이나 이 사업에 진심인 변호사분들을 만나서 얘기도 나누고 <a href="https://www.draju.com/ko/sub/firm_news.html?type=view&amp;bsNo=2687">협약식</a>을 체결했다.
+<img src="..\assets\image.png" alt="대륙아주 협약식" />
+나같은 변방의 개발자가 이 사이에 있다니…</p>
+
+<h4 id="3">#3</h4>
+<p>이 회사에는 어떤 류의 개발자가 필요할지 고민하고 있다.  <br />
+직접 구현하고 싶은 거도 많고 필요한 사내 툴들도 많다.  <br />
+일단 내가 만들고 싶은 백엔드 프러덕 두개를 기획하고 화면흐름도를 짜봤다.  <br />
+기획은 휘리릭 했는데 막상 개발하려니까 개발할 게 왜이렇게 많은지.. 아무튼 보고드렸고, 칭찬받았다.</p>
+
+<div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>#1 LLMOps
+- 개요 : 점점 늘어나는 구성값 히스토리 관리하는 개발자 어드민
+- 목적 : “이 설정값 이렇게 바꾸자” 같은 말로만 전달받고 서버 소스 직접수정하는 행위를 그만하고, 체계적으로 저장해가면서 실험하고 배포까지 연결하고 싶음
+</code></pre></div></div>
+<p><a href="..\assets\uploaded_file\first admin.pptx">LLMOps 서비스설계</a></p>
+<div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>#2 query engine
+- 개요 : 데이터 인덱스 만들고, 넣고, 찾는 기본기능만 하는거
+- 목적 : 더이상 기본적인 쿼리코드 그만 짜고 싶음 
+- 어떻게 짜면 좋을까?
+    - 일단 로컬서버에서만 돌릴 목적으로 짜자
+</code></pre></div></div>
+
+<p>그리고 서비스 오픈과 동시에 있어야만 하는 백엔드 프러덕도 정의해봤다.</p>
+<div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>#1 시스템 모니터링 대시보드
+- Cpu점유율이나.. 접속량 같은거
+- token I/O도 잘 세서 시각화..
+- 이거 aws agent로 구현하는게 나을수도 있음
+- 돈 좀 들더라도 clowdwatch dash보드만드는게.. 
+</code></pre></div></div>
+<p>이건 금방 될 것 같아서 설계없이 당장 만들었다.  <br />
+<img src="..\assets\image\2023-07-20grafana.png" alt="grafana" />
+grafana와 prometheus를 기존 fast api로 만들어둔 서버에 잘 붙였다.    <br />
+실시간 토큰수와 fastapi와 관련한 지표들을 시각화했다.   <br />
+만들어놓고 나니 openai 를 위한 prometheus API든 패키지든 하나 나올 떄가 됐는데.. 없으면 내가 만들어야겠다.</p>
+
+  </article>
+
+  <aside class="post-toc">
+    <div class="toc-sticky">
+      <div class="toc-title">목차</div>
+      <ul class="toc-list" id="toc-list"></ul>
+    </div>
+  </aside>
+</div>
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+  var article = document.querySelector('.post-body');
+  var tocList = document.getElementById('toc-list');
+
+  if (!article || !tocList) return;
+
+  var headings = article.querySelectorAll('h2, h3');
+  if (headings.length === 0) {
+    document.querySelector('.post-toc').style.display = 'none';
+    return;
+  }
+
+  headings.forEach(function(heading) {
+    if (!heading.id) {
+      heading.id = heading.textContent.trim()
+        .toLowerCase()
+        .replace(/\s+/g, '-')
+        .replace(/[^\w\-가-힣]/g, '');
+    }
+
+    var li = document.createElement('li');
+    li.className = 'toc-' + heading.tagName.toLowerCase();
+    var a = document.createElement('a');
+    a.href = '#' + heading.id;
+    a.textContent = heading.textContent;
+    li.appendChild(a);
+    tocList.appendChild(li);
+  });
+
+  var links = tocList.querySelectorAll('a');
+
+  window.addEventListener('scroll', function() {
+    var scrollPos = window.scrollY + 120;
+    var current = '';
+    headings.forEach(function(heading) {
+      if (heading.offsetTop <= scrollPos) current = heading.id;
+    });
+    links.forEach(function(link) {
+      link.classList.remove('active');
+      if (link.getAttribute('href') === '#' + current) link.classList.add('active');
+    });
+  });
+});
+</script>
+
+      </div>
+    </main>
+  </body>
+</html>

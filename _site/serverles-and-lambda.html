@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<html lang="ko"><head>
+  <meta charset="utf-8" />
+  <meta http-equiv="X-UA-Compatible" content="IE=edge" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+
+  <title>lambda로 postgresql에 CRUD기능 추가하기</title><!-- Begin Jekyll SEO tag v2.7.1 -->
+<meta name="generator" content="Jekyll v3.9.2" />
+<meta property="og:title" content="lambda로 postgresql에 CRUD기능 추가하기" />
+<meta name="author" content="Sea Jung" />
+<meta property="og:locale" content="en_US" />
+<meta name="description" content="현상 파악 고객의 질문과 GPT의 답변으로 이뤄진 상담 내역을 저장할 DB와, 그 데이터를 그저 잘 검색해서 꺼내기만 하면 되는 간단한 CRUD 서버가 필요하다. CRUD에 붙어야 하는 비즈니스 로직이 전혀 없기 때문에 AWS Lambda와 API gateway를 이용해 서버리스 서비스를 구현하기로 마음을 먹었다. 문제 상황 DB connection pool관리를 하지 않으면 나중에 가서 크게 데인다. 커넥션이 몰리면 반드시 장애가 발생한다. 이를 방지하려면 소스단에서의 최적화도 필요하지만 인프라단에서의 예방조치나 기능제공도 필요하다. 소스단에서는 편하게 connect, close를 하면서 지연시간이 적어야 한다. 인프라단에서는 Connection개수나 timeout을 잘 관리함으로써 세션과 데이터를 안정적으로 제공해야 한다. 그러자니 pool 관리 걱정을 덜 수 있는 AWS 제품을 추가로 써야하는데 이것도 또 비용이다. 고민 포인트 이 DB가 그렇게 많이 접근당할까?" />
+<meta property="og:description" content="현상 파악 고객의 질문과 GPT의 답변으로 이뤄진 상담 내역을 저장할 DB와, 그 데이터를 그저 잘 검색해서 꺼내기만 하면 되는 간단한 CRUD 서버가 필요하다. CRUD에 붙어야 하는 비즈니스 로직이 전혀 없기 때문에 AWS Lambda와 API gateway를 이용해 서버리스 서비스를 구현하기로 마음을 먹었다. 문제 상황 DB connection pool관리를 하지 않으면 나중에 가서 크게 데인다. 커넥션이 몰리면 반드시 장애가 발생한다. 이를 방지하려면 소스단에서의 최적화도 필요하지만 인프라단에서의 예방조치나 기능제공도 필요하다. 소스단에서는 편하게 connect, close를 하면서 지연시간이 적어야 한다. 인프라단에서는 Connection개수나 timeout을 잘 관리함으로써 세션과 데이터를 안정적으로 제공해야 한다. 그러자니 pool 관리 걱정을 덜 수 있는 AWS 제품을 추가로 써야하는데 이것도 또 비용이다. 고민 포인트 이 DB가 그렇게 많이 접근당할까?" />
+<link rel="canonical" href="http://localhost:4000/serverles-and-lambda.html" />
+<meta property="og:url" content="http://localhost:4000/serverles-and-lambda.html" />
+<meta property="og:site_name" content="정세아입니다." />
+<meta property="og:type" content="article" />
+<meta property="article:published_time" content="2023-08-16T00:00:00+09:00" />
+<meta name="twitter:card" content="summary" />
+<meta property="twitter:title" content="lambda로 postgresql에 CRUD기능 추가하기" />
+<script type="application/ld+json">
+{"@type":"BlogPosting","mainEntityOfPage":{"@type":"WebPage","@id":"http://localhost:4000/serverles-and-lambda.html"},"description":"현상 파악 고객의 질문과 GPT의 답변으로 이뤄진 상담 내역을 저장할 DB와, 그 데이터를 그저 잘 검색해서 꺼내기만 하면 되는 간단한 CRUD 서버가 필요하다. CRUD에 붙어야 하는 비즈니스 로직이 전혀 없기 때문에 AWS Lambda와 API gateway를 이용해 서버리스 서비스를 구현하기로 마음을 먹었다. 문제 상황 DB connection pool관리를 하지 않으면 나중에 가서 크게 데인다. 커넥션이 몰리면 반드시 장애가 발생한다. 이를 방지하려면 소스단에서의 최적화도 필요하지만 인프라단에서의 예방조치나 기능제공도 필요하다. 소스단에서는 편하게 connect, close를 하면서 지연시간이 적어야 한다. 인프라단에서는 Connection개수나 timeout을 잘 관리함으로써 세션과 데이터를 안정적으로 제공해야 한다. 그러자니 pool 관리 걱정을 덜 수 있는 AWS 제품을 추가로 써야하는데 이것도 또 비용이다. 고민 포인트 이 DB가 그렇게 많이 접근당할까?","headline":"lambda로 postgresql에 CRUD기능 추가하기","dateModified":"2023-08-16T00:00:00+09:00","datePublished":"2023-08-16T00:00:00+09:00","url":"http://localhost:4000/serverles-and-lambda.html","author":{"@type":"Person","name":"Sea Jung"},"@context":"https://schema.org"}</script>
+<!-- End Jekyll SEO tag -->
+<link type="application/atom+xml" rel="alternate" href="http://localhost:4000/feed.xml" title="정세아입니다." /><link rel="shortcut icon" type="image/x-icon" href="/logo.png" />
+  <link rel="stylesheet" href="/assets/css/main.css" />
+</head><body a="auto">
+    <div class="lang-switcher">
+      <span id="btn-ko" class="lang-btn" onclick="switchLang('ko')">KO</span>
+      <span class="lang-sep">|</span>
+      <span id="btn-en" class="lang-btn" onclick="switchLang('en')">EN</span>
+    </div>
+    <script>
+    (function() {
+      var lang = localStorage.getItem('preferredLang') || 'ko';
+      document.getElementById('btn-' + lang).classList.add('lang-active');
+
+      function applyLangToLists(l) {
+        document.querySelectorAll('.post-list-ko').forEach(function(el) { el.style.display = l === 'ko' ? '' : 'none'; });
+        document.querySelectorAll('.post-list-en').forEach(function(el) { el.style.display = l === 'en' ? '' : 'none'; });
+        document.querySelectorAll('.lang-ko').forEach(function(el) { el.style.display = l === 'ko' ? '' : 'none'; });
+        document.querySelectorAll('.lang-en').forEach(function(el) { el.style.display = l === 'en' ? '' : 'none'; });
+      }
+
+      document.addEventListener('DOMContentLoaded', function() { applyLangToLists(lang); });
+
+      window.switchLang = function(newLang) {
+        localStorage.setItem('preferredLang', newLang);
+        var target = newLang === 'en' ? window.__enUrl : window.__koUrl;
+        if (target) { location.href = target; }
+        else { applyLangToLists(newLang); document.getElementById('btn-ko').classList.toggle('lang-active', newLang === 'ko'); document.getElementById('btn-en').classList.toggle('lang-active', newLang === 'en'); }
+      };
+    })();
+    </script>
+    <main class="page-content" aria-label="Content">
+      <div class="w">
+        
+
+
+
+
+
+<script>
+window.__enUrl = "";
+window.__koUrl = "/serverles-and-lambda.html";
+window.__pageLang = "ko";
+(function() {
+  var preferred = localStorage.getItem('preferredLang') || 'ko';
+  if (preferred === 'en' && window.__pageLang === 'ko') {
+    if (window.__enUrl) { location.replace(window.__enUrl); return; }
+    document.addEventListener('DOMContentLoaded', function() {
+      document.getElementById('no-translation-banner').hidden = false;
+    });
+  }
+  if (preferred === 'ko' && window.__pageLang === 'en' && window.__koUrl) {
+    location.replace(window.__koUrl);
+  }
+})();
+</script>
+
+<div id="no-translation-banner" class="lang-banner" hidden>
+  This content is only available in Korean and has not been translated yet.
+</div><a href="/">..</a><div class="post-wrapper">
+  <article class="post-body">
+    <p class="post-meta">
+      <time class="lang-ko" datetime="2023-08-16 00:00:00 +0900">2023.08.16, 2023년의 33주차</time>
+      <time class="lang-en" datetime="2023-08-16 00:00:00 +0900" style="display:none">2023.08.16, Week 33 of 2023</time>
+    </p>
+
+    <h1>lambda로 postgresql에 CRUD기능 추가하기</h1>
+
+    <h2 id="현상-파악">현상 파악</h2>
+<ul>
+  <li>고객의 질문과 GPT의 답변으로 이뤄진 상담 내역을 저장할 DB와, 그 데이터를 그저 잘 검색해서 꺼내기만 하면 되는 간단한 CRUD 서버가 필요하다.</li>
+  <li>CRUD에 붙어야 하는 비즈니스 로직이 전혀 없기 때문에 AWS Lambda와 API gateway를 이용해 서버리스 서비스를 구현하기로 마음을 먹었다.</li>
+</ul>
+
+<p>문제 상황</p>
+<ul>
+  <li>DB connection pool관리를 하지 않으면 나중에 가서 크게 데인다.
+    <ul>
+      <li>커넥션이 몰리면 반드시 장애가 발생한다.</li>
+    </ul>
+  </li>
+  <li>이를 방지하려면 소스단에서의 최적화도 필요하지만 인프라단에서의 예방조치나 기능제공도 필요하다.
+    <ul>
+      <li>소스단에서는 편하게 connect, close를 하면서 지연시간이 적어야 한다.</li>
+      <li>인프라단에서는 Connection개수나 timeout을 잘 관리함으로써 세션과 데이터를 안정적으로 제공해야 한다.</li>
+    </ul>
+  </li>
+  <li>그러자니 pool 관리 걱정을 덜 수 있는 AWS 제품을 추가로 써야하는데 이것도 또 비용이다.</li>
+</ul>
+
+<p>고민 포인트</p>
+<ul>
+  <li>이 DB가 그렇게 많이 접근당할까?</li>
+</ul>
+
+  </article>
+
+  <aside class="post-toc">
+    <div class="toc-sticky">
+      <div class="toc-title">목차</div>
+      <ul class="toc-list" id="toc-list"></ul>
+    </div>
+  </aside>
+</div>
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+  var article = document.querySelector('.post-body');
+  var tocList = document.getElementById('toc-list');
+
+  if (!article || !tocList) return;
+
+  var headings = article.querySelectorAll('h2, h3');
+  if (headings.length === 0) {
+    document.querySelector('.post-toc').style.display = 'none';
+    return;
+  }
+
+  headings.forEach(function(heading) {
+    if (!heading.id) {
+      heading.id = heading.textContent.trim()
+        .toLowerCase()
+        .replace(/\s+/g, '-')
+        .replace(/[^\w\-가-힣]/g, '');
+    }
+
+    var li = document.createElement('li');
+    li.className = 'toc-' + heading.tagName.toLowerCase();
+    var a = document.createElement('a');
+    a.href = '#' + heading.id;
+    a.textContent = heading.textContent;
+    li.appendChild(a);
+    tocList.appendChild(li);
+  });
+
+  var links = tocList.querySelectorAll('a');
+
+  window.addEventListener('scroll', function() {
+    var scrollPos = window.scrollY + 120;
+    var current = '';
+    headings.forEach(function(heading) {
+      if (heading.offsetTop <= scrollPos) current = heading.id;
+    });
+    links.forEach(function(link) {
+      link.classList.remove('active');
+      if (link.getAttribute('href') === '#' + current) link.classList.add('active');
+    });
+  });
+});
+</script>
+
+      </div>
+    </main>
+  </body>
+</html>

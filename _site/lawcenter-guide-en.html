@@ -1,0 +1,219 @@
+<!DOCTYPE html>
+<html lang="en"><head>
+  <meta charset="utf-8" />
+  <meta http-equiv="X-UA-Compatible" content="IE=edge" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+
+  <title>Tricks for Scraping Every Record from Korea's National Law Information Center</title><!-- Begin Jekyll SEO tag v2.7.1 -->
+<meta name="generator" content="Jekyll v3.9.2" />
+<meta property="og:title" content="Tricks for Scraping Every Record from Korea’s National Law Information Center" />
+<meta name="author" content="Sea Jung" />
+<meta property="og:locale" content="en" />
+<meta name="description" content="Background Building a DB of court case data and legislation data from Korea’s National Law Information Center. Full content download is not supported. Only list download is available (title + ID), so you have to either visit each page individually or use the OPENAPI. Direct page URLs: Court cases: https://www.law.go.kr//LSW//precInfoP.do?precSeq={ID} Legislation: https://www.law.go.kr//LSW//lsInfoP.do?lsiSeq={ID}&amp;chrClsCd=010202&amp;urlMode=lsInfoP&amp;efYd={8-digit enforcement date}&amp;ancYnChk=0 If you have an OPENAPI account, you can retrieve records one by one as XML: Court cases: http://www.law.go.kr/DRF/lawService.do?OC={email_id}&amp;target=prec&amp;ID={ID}&amp;type=XML Constitutional Court decisions: http://www.law.go.kr/DRF/lawService.do?OC={email_id}&amp;target=detc&amp;ID={ID}&amp;type=XML Administrative appeals: http://www.law.go.kr/DRF/lawService.do?OC={email_id}&amp;target=decc&amp;ID={ID}&amp;type=XML Legal interpretations: http://www.law.go.kr/DRF/lawService.do?OC={email_id}&amp;target=expc&amp;ID={ID}&amp;type=XML Legislation: http://www.law.go.kr/DRF/lawService.do?OC={email_id}&amp;target=law&amp;ID={ID}&amp;type=XML" />
+<meta property="og:description" content="Background Building a DB of court case data and legislation data from Korea’s National Law Information Center. Full content download is not supported. Only list download is available (title + ID), so you have to either visit each page individually or use the OPENAPI. Direct page URLs: Court cases: https://www.law.go.kr//LSW//precInfoP.do?precSeq={ID} Legislation: https://www.law.go.kr//LSW//lsInfoP.do?lsiSeq={ID}&amp;chrClsCd=010202&amp;urlMode=lsInfoP&amp;efYd={8-digit enforcement date}&amp;ancYnChk=0 If you have an OPENAPI account, you can retrieve records one by one as XML: Court cases: http://www.law.go.kr/DRF/lawService.do?OC={email_id}&amp;target=prec&amp;ID={ID}&amp;type=XML Constitutional Court decisions: http://www.law.go.kr/DRF/lawService.do?OC={email_id}&amp;target=detc&amp;ID={ID}&amp;type=XML Administrative appeals: http://www.law.go.kr/DRF/lawService.do?OC={email_id}&amp;target=decc&amp;ID={ID}&amp;type=XML Legal interpretations: http://www.law.go.kr/DRF/lawService.do?OC={email_id}&amp;target=expc&amp;ID={ID}&amp;type=XML Legislation: http://www.law.go.kr/DRF/lawService.do?OC={email_id}&amp;target=law&amp;ID={ID}&amp;type=XML" />
+<link rel="canonical" href="http://localhost:4000/lawcenter-guide-en.html" />
+<meta property="og:url" content="http://localhost:4000/lawcenter-guide-en.html" />
+<meta property="og:site_name" content="정세아입니다." />
+<meta property="og:type" content="article" />
+<meta property="article:published_time" content="2023-06-29T00:00:00+09:00" />
+<meta name="twitter:card" content="summary" />
+<meta property="twitter:title" content="Tricks for Scraping Every Record from Korea’s National Law Information Center" />
+<script type="application/ld+json">
+{"@type":"BlogPosting","mainEntityOfPage":{"@type":"WebPage","@id":"http://localhost:4000/lawcenter-guide-en.html"},"description":"Background Building a DB of court case data and legislation data from Korea’s National Law Information Center. Full content download is not supported. Only list download is available (title + ID), so you have to either visit each page individually or use the OPENAPI. Direct page URLs: Court cases: https://www.law.go.kr//LSW//precInfoP.do?precSeq={ID} Legislation: https://www.law.go.kr//LSW//lsInfoP.do?lsiSeq={ID}&amp;chrClsCd=010202&amp;urlMode=lsInfoP&amp;efYd={8-digit enforcement date}&amp;ancYnChk=0 If you have an OPENAPI account, you can retrieve records one by one as XML: Court cases: http://www.law.go.kr/DRF/lawService.do?OC={email_id}&amp;target=prec&amp;ID={ID}&amp;type=XML Constitutional Court decisions: http://www.law.go.kr/DRF/lawService.do?OC={email_id}&amp;target=detc&amp;ID={ID}&amp;type=XML Administrative appeals: http://www.law.go.kr/DRF/lawService.do?OC={email_id}&amp;target=decc&amp;ID={ID}&amp;type=XML Legal interpretations: http://www.law.go.kr/DRF/lawService.do?OC={email_id}&amp;target=expc&amp;ID={ID}&amp;type=XML Legislation: http://www.law.go.kr/DRF/lawService.do?OC={email_id}&amp;target=law&amp;ID={ID}&amp;type=XML","headline":"Tricks for Scraping Every Record from Korea’s National Law Information Center","dateModified":"2023-06-29T00:00:00+09:00","datePublished":"2023-06-29T00:00:00+09:00","url":"http://localhost:4000/lawcenter-guide-en.html","author":{"@type":"Person","name":"Sea Jung"},"@context":"https://schema.org"}</script>
+<!-- End Jekyll SEO tag -->
+<link type="application/atom+xml" rel="alternate" href="http://localhost:4000/feed.xml" title="정세아입니다." /><link rel="shortcut icon" type="image/x-icon" href="/logo.png" />
+  <link rel="stylesheet" href="/assets/css/main.css" />
+</head><body a="auto">
+    <div class="lang-switcher">
+      <span id="btn-ko" class="lang-btn" onclick="switchLang('ko')">KO</span>
+      <span class="lang-sep">|</span>
+      <span id="btn-en" class="lang-btn" onclick="switchLang('en')">EN</span>
+    </div>
+    <script>
+    (function() {
+      var lang = localStorage.getItem('preferredLang') || 'ko';
+      document.getElementById('btn-' + lang).classList.add('lang-active');
+
+      function applyLangToLists(l) {
+        document.querySelectorAll('.post-list-ko').forEach(function(el) { el.style.display = l === 'ko' ? '' : 'none'; });
+        document.querySelectorAll('.post-list-en').forEach(function(el) { el.style.display = l === 'en' ? '' : 'none'; });
+        document.querySelectorAll('.lang-ko').forEach(function(el) { el.style.display = l === 'ko' ? '' : 'none'; });
+        document.querySelectorAll('.lang-en').forEach(function(el) { el.style.display = l === 'en' ? '' : 'none'; });
+      }
+
+      document.addEventListener('DOMContentLoaded', function() { applyLangToLists(lang); });
+
+      window.switchLang = function(newLang) {
+        localStorage.setItem('preferredLang', newLang);
+        var target = newLang === 'en' ? window.__enUrl : window.__koUrl;
+        if (target) { location.href = target; }
+        else { applyLangToLists(newLang); document.getElementById('btn-ko').classList.toggle('lang-active', newLang === 'ko'); document.getElementById('btn-en').classList.toggle('lang-active', newLang === 'en'); }
+      };
+    })();
+    </script>
+    <main class="page-content" aria-label="Content">
+      <div class="w">
+        
+
+
+
+
+
+<script>
+window.__enUrl = "/lawcenter-guide-en.html";
+window.__koUrl = "/lawcenter-guide.html";
+window.__pageLang = "en";
+(function() {
+  var preferred = localStorage.getItem('preferredLang') || 'ko';
+  if (preferred === 'en' && window.__pageLang === 'ko') {
+    if (window.__enUrl) { location.replace(window.__enUrl); return; }
+    document.addEventListener('DOMContentLoaded', function() {
+      document.getElementById('no-translation-banner').hidden = false;
+    });
+  }
+  if (preferred === 'ko' && window.__pageLang === 'en' && window.__koUrl) {
+    location.replace(window.__koUrl);
+  }
+})();
+</script>
+
+<div id="no-translation-banner" class="lang-banner" hidden>
+  This content is only available in Korean and has not been translated yet.
+</div><a href="/">..</a><div class="post-wrapper">
+  <article class="post-body">
+    <p class="post-meta">
+      <time class="lang-ko" datetime="2023-06-29 00:00:00 +0900">2023.06.29, 2023년의 26주차</time>
+      <time class="lang-en" datetime="2023-06-29 00:00:00 +0900" style="display:none">2023.06.29, Week 26 of 2023</time>
+    </p>
+
+    <h1>Tricks for Scraping Every Record from Korea's National Law Information Center</h1>
+
+    <h3 id="background">Background</h3>
+<ul>
+  <li>Building a DB of court case data and legislation data from Korea’s National Law Information Center.</li>
+  <li>Full content download is not supported. Only list download is available (title + ID), so you have to either visit each page individually or use the OPENAPI.</li>
+  <li>Direct page URLs:
+    <ul>
+      <li>Court cases: <code class="language-plaintext highlighter-rouge">https://www.law.go.kr//LSW//precInfoP.do?precSeq={ID}</code></li>
+      <li>Legislation: <code class="language-plaintext highlighter-rouge">https://www.law.go.kr//LSW//lsInfoP.do?lsiSeq={ID}&amp;chrClsCd=010202&amp;urlMode=lsInfoP&amp;efYd={8-digit enforcement date}&amp;ancYnChk=0</code></li>
+    </ul>
+  </li>
+  <li>If you have an OPENAPI account, you can retrieve records one by one as XML:
+    <ul>
+      <li>Court cases: <code class="language-plaintext highlighter-rouge">http://www.law.go.kr/DRF/lawService.do?OC={email_id}&amp;target=prec&amp;ID={ID}&amp;type=XML</code></li>
+      <li>Constitutional Court decisions: <code class="language-plaintext highlighter-rouge">http://www.law.go.kr/DRF/lawService.do?OC={email_id}&amp;target=detc&amp;ID={ID}&amp;type=XML</code></li>
+      <li>Administrative appeals: <code class="language-plaintext highlighter-rouge">http://www.law.go.kr/DRF/lawService.do?OC={email_id}&amp;target=decc&amp;ID={ID}&amp;type=XML</code></li>
+      <li>Legal interpretations: <code class="language-plaintext highlighter-rouge">http://www.law.go.kr/DRF/lawService.do?OC={email_id}&amp;target=expc&amp;ID={ID}&amp;type=XML</code></li>
+      <li>Legislation: <code class="language-plaintext highlighter-rouge">http://www.law.go.kr/DRF/lawService.do?OC={email_id}&amp;target=law&amp;ID={ID}&amp;type=XML</code></li>
+    </ul>
+  </li>
+</ul>
+
+<h3 id="problem">Problem</h3>
+<ul>
+  <li>The list download at https://open.law.go.kr/LSO/lab/lawListSupport.do only provides 40,000 records at a time — whether HTML, Excel, or XML. It looks like it gave you everything, but the sequence number stops at 40,000.</li>
+  <li>Total records: 85,660 court cases, 149,712 legislation items. What about the rest?</li>
+</ul>
+
+<h3 id="goal">Goal</h3>
+<ul>
+  <li>Use date range search to split the dataset into chunks that each fit within the 40,000 limit.</li>
+</ul>
+
+<h3 id="solution">Solution</h3>
+
+<p>Legislation counts by date range:</p>
+<ul>
+  <li>1950.01.01~1970.12.31: 15,640</li>
+  <li>1971.01.01~1980.12.31: 10,502</li>
+  <li>1981.01.01~1990.12.31: 10,060</li>
+  <li>1991.01.01~2000.12.31: 17,815</li>
+  <li>2001.01.01~2010.12.31: 32,827</li>
+  <li>2011.01.01~2015.12.31: 22,881</li>
+  <li>2016.01.01~2023.06.29: 33,998</li>
+  <li>2023.06.30~2060.06.30: 550 (upcoming legislation)</li>
+  <li>Total: ~143,723 (older colonial-era laws were excluded)</li>
+</ul>
+
+<p>Court case counts by date range:</p>
+<ul>
+  <li>1940.01.01~1980.12.31: 13,191</li>
+  <li>1981.01.01~2005.12.31: 39,981</li>
+  <li>2006.01.01~2023.06.29: 32,487</li>
+  <li>Total: 85,659</li>
+</ul>
+
+<p>Additional categories (each fit in a single download):</p>
+<ul>
+  <li>Constitutional Court decisions: 29,924</li>
+  <li>Legal interpretations: 7,284</li>
+  <li>Administrative appeals: 25,515</li>
+</ul>
+
+<p>Process:</p>
+<ul>
+  <li>Scraped each HTML list page to extract IDs, then merged them into a single txt file.</li>
+  <li>Fetched each XML record individually, parsed it, and stored the data in MariaDB.</li>
+  <li>Used Python’s <code class="language-plaintext highlighter-rouge">ThreadPoolExecutor</code> for parallel processing since page fetch times can vary.</li>
+</ul>
+
+  </article>
+
+  <aside class="post-toc">
+    <div class="toc-sticky">
+      <div class="toc-title">목차</div>
+      <ul class="toc-list" id="toc-list"></ul>
+    </div>
+  </aside>
+</div>
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+  var article = document.querySelector('.post-body');
+  var tocList = document.getElementById('toc-list');
+
+  if (!article || !tocList) return;
+
+  var headings = article.querySelectorAll('h2, h3');
+  if (headings.length === 0) {
+    document.querySelector('.post-toc').style.display = 'none';
+    return;
+  }
+
+  headings.forEach(function(heading) {
+    if (!heading.id) {
+      heading.id = heading.textContent.trim()
+        .toLowerCase()
+        .replace(/\s+/g, '-')
+        .replace(/[^\w\-가-힣]/g, '');
+    }
+
+    var li = document.createElement('li');
+    li.className = 'toc-' + heading.tagName.toLowerCase();
+    var a = document.createElement('a');
+    a.href = '#' + heading.id;
+    a.textContent = heading.textContent;
+    li.appendChild(a);
+    tocList.appendChild(li);
+  });
+
+  var links = tocList.querySelectorAll('a');
+
+  window.addEventListener('scroll', function() {
+    var scrollPos = window.scrollY + 120;
+    var current = '';
+    headings.forEach(function(heading) {
+      if (heading.offsetTop <= scrollPos) current = heading.id;
+    });
+    links.forEach(function(link) {
+      link.classList.remove('active');
+      if (link.getAttribute('href') === '#' + current) link.classList.add('active');
+    });
+  });
+});
+</script>
+
+      </div>
+    </main>
+  </body>
+</html>

@@ -1,0 +1,260 @@
+<!DOCTYPE html>
+<html lang="ko"><head>
+  <meta charset="utf-8" />
+  <meta http-equiv="X-UA-Compatible" content="IE=edge" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+
+  <title>국가법령정보 공동활용 페이지 정보를 빠짐없이 탈탈 털어먹을 꼼수들</title><!-- Begin Jekyll SEO tag v2.7.1 -->
+<meta name="generator" content="Jekyll v3.9.2" />
+<meta property="og:title" content="국가법령정보 공동활용 페이지 정보를 빠짐없이 탈탈 털어먹을 꼼수들" />
+<meta name="author" content="Sea Jung" />
+<meta property="og:locale" content="ko" />
+<meta name="description" content="현상 파악 판례 데이터와 법령 데이터 DB를 구축하려고 하고 있다. 내용을 전체 다운로드받는 건 지원을 안한다. 제목과 고유ID만 있는 목록 다운로드를 통해 각 판례, 각 법령 페이지의 주소를 만든 다음, 그걸 하나하나 들어가서 다운로드 받던지, OPENAPI 계정을 신청해서 조금이나마 편하게 받던지 해야 한다. 크롤링을 돌릴 경우 OPENAPI 가입신청 없이도 각 페이지에 접속해서 다운로드하는 코드만 짜면 데이터를 얻을 수 있다. 파싱은 좀 까다롭겠지만.. 판례는 https://www.law.go.kr//LSW//precInfoP.do?precSeq={판례ID}로 접속하면 곧바로 다운로드 가능한 페이지가 열린다. 법령은 https://www.law.go.kr//LSW//lsInfoP.do?lsiSeq={법령ID}&amp;chrClsCd=010202&amp;urlMode=lsInfoP&amp;efYd={시행일자8자리}&amp;ancYnChk=0 로 접속하면 곧바로 다운로드 가능한 페이지가 열린다. OPENAPI 가입신청을 해두었다면 XML로 한 건씩 받는 것도 가능하다. https://open.law.go.kr/LSO/openApi/guideList.do 에 들어가면 상당히 플레인 텍스트같이 생겼지만 클릭하여 가이드를 확인할 수 있다. 판례는 http://www.law.go.kr/DRF/lawService.do?OC={가입한_이메일_주소중_ID}&amp;target=prec&amp;ID={판례ID}&amp;type=XML 로 곧바로 데이터가 읽힌다. 판례에는 판례뿐만아니라 다른것도 있다. 헌재결정례 http://www.law.go.kr/DRF/lawService.do?OC={가입한_이메일_주소중_ID}&amp;target=detc&amp;ID={dect_id}&amp;type=XML 행정심판례 http://www.law.go.kr/DRF/lawService.do?OC={가입한_이메일_주소중_ID}&amp;target=decc&amp;ID={decc_id}&amp;type=XML 법령해석례 http://www.law.go.kr/DRF/lawService.do?OC={가입한_이메일_주소중_ID}&amp;target=expc&amp;ID={expc_id}&amp;type=XML 법령은 http://www.law.go.kr/DRF/lawService.do?OC={가입한_이메일_주소중_ID}&amp;target=law&amp;ID={법령ID}&amp;type=XML 로 곧바로 데이터가 읽힌다." />
+<meta property="og:description" content="현상 파악 판례 데이터와 법령 데이터 DB를 구축하려고 하고 있다. 내용을 전체 다운로드받는 건 지원을 안한다. 제목과 고유ID만 있는 목록 다운로드를 통해 각 판례, 각 법령 페이지의 주소를 만든 다음, 그걸 하나하나 들어가서 다운로드 받던지, OPENAPI 계정을 신청해서 조금이나마 편하게 받던지 해야 한다. 크롤링을 돌릴 경우 OPENAPI 가입신청 없이도 각 페이지에 접속해서 다운로드하는 코드만 짜면 데이터를 얻을 수 있다. 파싱은 좀 까다롭겠지만.. 판례는 https://www.law.go.kr//LSW//precInfoP.do?precSeq={판례ID}로 접속하면 곧바로 다운로드 가능한 페이지가 열린다. 법령은 https://www.law.go.kr//LSW//lsInfoP.do?lsiSeq={법령ID}&amp;chrClsCd=010202&amp;urlMode=lsInfoP&amp;efYd={시행일자8자리}&amp;ancYnChk=0 로 접속하면 곧바로 다운로드 가능한 페이지가 열린다. OPENAPI 가입신청을 해두었다면 XML로 한 건씩 받는 것도 가능하다. https://open.law.go.kr/LSO/openApi/guideList.do 에 들어가면 상당히 플레인 텍스트같이 생겼지만 클릭하여 가이드를 확인할 수 있다. 판례는 http://www.law.go.kr/DRF/lawService.do?OC={가입한_이메일_주소중_ID}&amp;target=prec&amp;ID={판례ID}&amp;type=XML 로 곧바로 데이터가 읽힌다. 판례에는 판례뿐만아니라 다른것도 있다. 헌재결정례 http://www.law.go.kr/DRF/lawService.do?OC={가입한_이메일_주소중_ID}&amp;target=detc&amp;ID={dect_id}&amp;type=XML 행정심판례 http://www.law.go.kr/DRF/lawService.do?OC={가입한_이메일_주소중_ID}&amp;target=decc&amp;ID={decc_id}&amp;type=XML 법령해석례 http://www.law.go.kr/DRF/lawService.do?OC={가입한_이메일_주소중_ID}&amp;target=expc&amp;ID={expc_id}&amp;type=XML 법령은 http://www.law.go.kr/DRF/lawService.do?OC={가입한_이메일_주소중_ID}&amp;target=law&amp;ID={법령ID}&amp;type=XML 로 곧바로 데이터가 읽힌다." />
+<link rel="canonical" href="http://localhost:4000/lawcenter-guide.html" />
+<meta property="og:url" content="http://localhost:4000/lawcenter-guide.html" />
+<meta property="og:site_name" content="정세아입니다." />
+<meta property="og:type" content="article" />
+<meta property="article:published_time" content="2023-06-29T00:00:00+09:00" />
+<meta name="twitter:card" content="summary" />
+<meta property="twitter:title" content="국가법령정보 공동활용 페이지 정보를 빠짐없이 탈탈 털어먹을 꼼수들" />
+<script type="application/ld+json">
+{"@type":"BlogPosting","mainEntityOfPage":{"@type":"WebPage","@id":"http://localhost:4000/lawcenter-guide.html"},"description":"현상 파악 판례 데이터와 법령 데이터 DB를 구축하려고 하고 있다. 내용을 전체 다운로드받는 건 지원을 안한다. 제목과 고유ID만 있는 목록 다운로드를 통해 각 판례, 각 법령 페이지의 주소를 만든 다음, 그걸 하나하나 들어가서 다운로드 받던지, OPENAPI 계정을 신청해서 조금이나마 편하게 받던지 해야 한다. 크롤링을 돌릴 경우 OPENAPI 가입신청 없이도 각 페이지에 접속해서 다운로드하는 코드만 짜면 데이터를 얻을 수 있다. 파싱은 좀 까다롭겠지만.. 판례는 https://www.law.go.kr//LSW//precInfoP.do?precSeq={판례ID}로 접속하면 곧바로 다운로드 가능한 페이지가 열린다. 법령은 https://www.law.go.kr//LSW//lsInfoP.do?lsiSeq={법령ID}&amp;chrClsCd=010202&amp;urlMode=lsInfoP&amp;efYd={시행일자8자리}&amp;ancYnChk=0 로 접속하면 곧바로 다운로드 가능한 페이지가 열린다. OPENAPI 가입신청을 해두었다면 XML로 한 건씩 받는 것도 가능하다. https://open.law.go.kr/LSO/openApi/guideList.do 에 들어가면 상당히 플레인 텍스트같이 생겼지만 클릭하여 가이드를 확인할 수 있다. 판례는 http://www.law.go.kr/DRF/lawService.do?OC={가입한_이메일_주소중_ID}&amp;target=prec&amp;ID={판례ID}&amp;type=XML 로 곧바로 데이터가 읽힌다. 판례에는 판례뿐만아니라 다른것도 있다. 헌재결정례 http://www.law.go.kr/DRF/lawService.do?OC={가입한_이메일_주소중_ID}&amp;target=detc&amp;ID={dect_id}&amp;type=XML 행정심판례 http://www.law.go.kr/DRF/lawService.do?OC={가입한_이메일_주소중_ID}&amp;target=decc&amp;ID={decc_id}&amp;type=XML 법령해석례 http://www.law.go.kr/DRF/lawService.do?OC={가입한_이메일_주소중_ID}&amp;target=expc&amp;ID={expc_id}&amp;type=XML 법령은 http://www.law.go.kr/DRF/lawService.do?OC={가입한_이메일_주소중_ID}&amp;target=law&amp;ID={법령ID}&amp;type=XML 로 곧바로 데이터가 읽힌다.","headline":"국가법령정보 공동활용 페이지 정보를 빠짐없이 탈탈 털어먹을 꼼수들","dateModified":"2023-06-29T00:00:00+09:00","datePublished":"2023-06-29T00:00:00+09:00","url":"http://localhost:4000/lawcenter-guide.html","author":{"@type":"Person","name":"Sea Jung"},"@context":"https://schema.org"}</script>
+<!-- End Jekyll SEO tag -->
+<link type="application/atom+xml" rel="alternate" href="http://localhost:4000/feed.xml" title="정세아입니다." /><link rel="shortcut icon" type="image/x-icon" href="/logo.png" />
+  <link rel="stylesheet" href="/assets/css/main.css" />
+</head><body a="auto">
+    <div class="lang-switcher">
+      <span id="btn-ko" class="lang-btn" onclick="switchLang('ko')">KO</span>
+      <span class="lang-sep">|</span>
+      <span id="btn-en" class="lang-btn" onclick="switchLang('en')">EN</span>
+    </div>
+    <script>
+    (function() {
+      var lang = localStorage.getItem('preferredLang') || 'ko';
+      document.getElementById('btn-' + lang).classList.add('lang-active');
+
+      function applyLangToLists(l) {
+        document.querySelectorAll('.post-list-ko').forEach(function(el) { el.style.display = l === 'ko' ? '' : 'none'; });
+        document.querySelectorAll('.post-list-en').forEach(function(el) { el.style.display = l === 'en' ? '' : 'none'; });
+        document.querySelectorAll('.lang-ko').forEach(function(el) { el.style.display = l === 'ko' ? '' : 'none'; });
+        document.querySelectorAll('.lang-en').forEach(function(el) { el.style.display = l === 'en' ? '' : 'none'; });
+      }
+
+      document.addEventListener('DOMContentLoaded', function() { applyLangToLists(lang); });
+
+      window.switchLang = function(newLang) {
+        localStorage.setItem('preferredLang', newLang);
+        var target = newLang === 'en' ? window.__enUrl : window.__koUrl;
+        if (target) { location.href = target; }
+        else { applyLangToLists(newLang); document.getElementById('btn-ko').classList.toggle('lang-active', newLang === 'ko'); document.getElementById('btn-en').classList.toggle('lang-active', newLang === 'en'); }
+      };
+    })();
+    </script>
+    <main class="page-content" aria-label="Content">
+      <div class="w">
+        
+
+
+
+
+
+<script>
+window.__enUrl = "/lawcenter-guide-en.html";
+window.__koUrl = "/lawcenter-guide.html";
+window.__pageLang = "ko";
+(function() {
+  var preferred = localStorage.getItem('preferredLang') || 'ko';
+  if (preferred === 'en' && window.__pageLang === 'ko') {
+    if (window.__enUrl) { location.replace(window.__enUrl); return; }
+    document.addEventListener('DOMContentLoaded', function() {
+      document.getElementById('no-translation-banner').hidden = false;
+    });
+  }
+  if (preferred === 'ko' && window.__pageLang === 'en' && window.__koUrl) {
+    location.replace(window.__koUrl);
+  }
+})();
+</script>
+
+<div id="no-translation-banner" class="lang-banner" hidden>
+  This content is only available in Korean and has not been translated yet.
+</div><a href="/">..</a><div class="post-wrapper">
+  <article class="post-body">
+    <p class="post-meta">
+      <time class="lang-ko" datetime="2023-06-29 00:00:00 +0900">2023.06.29, 2023년의 26주차</time>
+      <time class="lang-en" datetime="2023-06-29 00:00:00 +0900" style="display:none">2023.06.29, Week 26 of 2023</time>
+    </p>
+
+    <h1>국가법령정보 공동활용 페이지 정보를 빠짐없이 탈탈 털어먹을 꼼수들</h1>
+
+    <h3 id="현상-파악">현상 파악</h3>
+<ul>
+  <li>판례 데이터와 법령 데이터 DB를 구축하려고 하고 있다.</li>
+  <li>내용을 전체 다운로드받는 건 지원을 안한다. 제목과 고유ID만 있는 목록 다운로드를 통해 각 판례, 각 법령 페이지의 주소를 만든 다음, 그걸 하나하나 들어가서 다운로드 받던지, OPENAPI 계정을 신청해서 조금이나마 편하게 받던지 해야 한다.</li>
+  <li>크롤링을 돌릴 경우 OPENAPI 가입신청 없이도 각 페이지에 접속해서 다운로드하는 코드만 짜면 데이터를 얻을 수 있다. 파싱은 좀 까다롭겠지만..
+    <ul>
+      <li>판례는 https://www.law.go.kr//LSW//precInfoP.do?precSeq={판례ID}로 접속하면 곧바로 다운로드 가능한 페이지가 열린다.</li>
+      <li>법령은 https://www.law.go.kr//LSW//lsInfoP.do?lsiSeq={법령ID}&amp;chrClsCd=010202&amp;urlMode=lsInfoP&amp;efYd={시행일자8자리}&amp;ancYnChk=0 로 접속하면 곧바로 다운로드 가능한 페이지가 열린다.</li>
+    </ul>
+  </li>
+  <li>OPENAPI 가입신청을 해두었다면 XML로 한 건씩 받는 것도 가능하다. https://open.law.go.kr/LSO/openApi/guideList.do 에 들어가면 상당히 플레인 텍스트같이 생겼지만 클릭하여 가이드를 확인할 수 있다.
+    <ul>
+      <li>판례는 http://www.law.go.kr/DRF/lawService.do?OC={가입한_이메일_주소중_ID}&amp;target=prec&amp;ID={판례ID}&amp;type=XML 로 곧바로 데이터가 읽힌다.
+        <ul>
+          <li>판례에는 판례뿐만아니라 다른것도 있다.
+            <ul>
+              <li>헌재결정례 http://www.law.go.kr/DRF/lawService.do?OC={가입한_이메일_주소중_ID}&amp;target=detc&amp;ID={dect_id}&amp;type=XML</li>
+              <li>행정심판례 http://www.law.go.kr/DRF/lawService.do?OC={가입한_이메일_주소중_ID}&amp;target=decc&amp;ID={decc_id}&amp;type=XML</li>
+              <li>법령해석례 http://www.law.go.kr/DRF/lawService.do?OC={가입한_이메일_주소중_ID}&amp;target=expc&amp;ID={expc_id}&amp;type=XML</li>
+            </ul>
+          </li>
+        </ul>
+      </li>
+      <li>법령은 http://www.law.go.kr/DRF/lawService.do?OC={가입한_이메일_주소중_ID}&amp;target=law&amp;ID={법령ID}&amp;type=XML 로 곧바로 데이터가 읽힌다.</li>
+    </ul>
+  </li>
+</ul>
+
+<h3 id="문제-정의">문제 정의</h3>
+<ul>
+  <li>https://open.law.go.kr/LSO/lab/lawListSupport.do 에 들어가면 목록 다운로드 서비스를 이용할 수 있다.</li>
+  <li>그런데 목록 다운로드를 4만 건씩밖에 안 준다. html, excel, xml 모두… 다 준 척 하지만? 끝을 보면 순번이 40000에서 끝나있다구?</li>
+  <li>전체 판례는 8만 5660건, 법령은 14만 9712건인데… 나머지는 어쩌라고?  <br />
+<img src="..\assets\image\230629-2.png" alt="판례" />  <br />
+<img src="..\assets\image\230629-3.png" alt="법령" /></li>
+</ul>
+
+<h3 id="개선-목표">개선 목표</h3>
+<ul>
+  <li>선고일자 기준 range 검색을 지원하니까.. 적당히 잘라보자..</li>
+  <li>국가법령정보센터에 들어가면 선고일자 오름차순 검색을 지원한다.</li>
+</ul>
+
+<p><img src="..\assets\image\230629-1.png" alt="에러" /></p>
+<ul>
+  <li>최초로 판례가 발생한 날은 1947년 3월 23일이다. https://www.law.go.kr/precSc.do?menuId=7&amp;subMenuId=47&amp;tabMenuId=213&amp;query=</li>
+  <li>최초로 법령이 발생한 날은 1950년 5월 22일이다. 근데 현행법령 기준이라 더 넉넉한 날짜로 봐야 할 것 같다. https://www.law.go.kr/lsSc.do?menuId=1&amp;subMenuId=15&amp;tabMenuId=81&amp;query=</li>
+  <li>판례는 대충 두 번만 자르면 되겠고, 법령은 세 번만 자르면 되겠다.</li>
+</ul>
+
+<h3 id="조치-내용">조치 내용</h3>
+<ul>
+  <li>적절한 날짜를 구해서 완전한 목록을 얻자.
+    <ul>
+      <li>법령 날짜범위별 법령 개수
+        <ul>
+          <li>1950.01.01~1970.12.31 (15640)</li>
+          <li>1971.01.01~1980.12.31 (10502)</li>
+          <li>1981.01.01~1990.12.31 (10060)</li>
+          <li>여기까지 했는데 숫자가 뭔가 이상해서..세분화를 다시 해본다..</li>
+          <li>1991.01.01~2000.12.31 (17815)</li>
+          <li>2001.01.01~2010.12.31 (32827)</li>
+          <li>2011.01.01~2015.12.31 (22881)</li>
+          <li>2016.01.01~2023.06.29 (33998)</li>
+          <li>143723 건인데…. 과거로 더 찾아보니 조선총독부법령 이런 게 있는데 깔끔히 포기하자. 미래로 시각을 돌려서, 시행예정인 550건만 추가해보자.</li>
+          <li>2023~06.30~2060.06.30 (550)</li>
+        </ul>
+      </li>
+      <li>총 판례 개수는 14만 8382건.
+        <ul>
+          <li>판례 날짜범위별 판례 개수
+            <ul>
+              <li>1940.01.01~1980.12.31 (13191)</li>
+              <li>1981.01.01~2005.12.31 (39981)</li>
+              <li>2006.01.01~2023.06.29 (32487)</li>
+              <li>85659건으로 딱 떨어진다.</li>
+            </ul>
+          </li>
+          <li>헌재결정례
+            <ul>
+              <li>29924건. 한번에 됐다.</li>
+            </ul>
+          </li>
+          <li>법령해석례
+            <ul>
+              <li>7284건. 한번에 됐다.</li>
+            </ul>
+          </li>
+          <li>행정심판례
+            <ul>
+              <li>25515건. 한번에 됐다.</li>
+            </ul>
+          </li>
+        </ul>
+      </li>
+    </ul>
+  </li>
+  <li>각 html을 열어서 ID만 뽑아서 하나로 합친 다음 txt로 저장하자.</li>
+</ul>
+
+<pre><code class="language-cmd">
+</code></pre>
+<ul>
+  <li>각 페이지를 연 다음 xml파싱 후 적절한 형태로 mariadb에 밀언허었다.</li>
+  <li>각 페이지별 작업 시간이 천차만별(물론 거의 비슷하겠지만)인 이런 작업엔 병렬처리를 고려하는게 적절하다.. python ThreadPoolExecutor 이용해 실행하자.
+```cmd</li>
+</ul>
+
+<p>```</p>
+
+  </article>
+
+  <aside class="post-toc">
+    <div class="toc-sticky">
+      <div class="toc-title">목차</div>
+      <ul class="toc-list" id="toc-list"></ul>
+    </div>
+  </aside>
+</div>
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+  var article = document.querySelector('.post-body');
+  var tocList = document.getElementById('toc-list');
+
+  if (!article || !tocList) return;
+
+  var headings = article.querySelectorAll('h2, h3');
+  if (headings.length === 0) {
+    document.querySelector('.post-toc').style.display = 'none';
+    return;
+  }
+
+  headings.forEach(function(heading) {
+    if (!heading.id) {
+      heading.id = heading.textContent.trim()
+        .toLowerCase()
+        .replace(/\s+/g, '-')
+        .replace(/[^\w\-가-힣]/g, '');
+    }
+
+    var li = document.createElement('li');
+    li.className = 'toc-' + heading.tagName.toLowerCase();
+    var a = document.createElement('a');
+    a.href = '#' + heading.id;
+    a.textContent = heading.textContent;
+    li.appendChild(a);
+    tocList.appendChild(li);
+  });
+
+  var links = tocList.querySelectorAll('a');
+
+  window.addEventListener('scroll', function() {
+    var scrollPos = window.scrollY + 120;
+    var current = '';
+    headings.forEach(function(heading) {
+      if (heading.offsetTop <= scrollPos) current = heading.id;
+    });
+    links.forEach(function(link) {
+      link.classList.remove('active');
+      if (link.getAttribute('href') === '#' + current) link.classList.add('active');
+    });
+  });
+});
+</script>
+
+      </div>
+    </main>
+  </body>
+</html>

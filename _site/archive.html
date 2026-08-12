@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en"><head>
+<html lang="ko"><head>
   <meta charset="utf-8" />
   <meta http-equiv="X-UA-Compatible" content="IE=edge" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
@@ -17,40 +17,226 @@
 <meta name="twitter:card" content="summary" />
 <meta property="twitter:title" content="Archive" />
 <script type="application/ld+json">
-{"url":"http://localhost:4000/archive","headline":"Archive","author":{"@type":"Person","name":"Sea Jung"},"description":"겸손하게 채워가기","@type":"WebPage","@context":"https://schema.org"}</script>
+{"@type":"WebPage","description":"겸손하게 채워가기","headline":"Archive","url":"http://localhost:4000/archive","author":{"@type":"Person","name":"Sea Jung"},"@context":"https://schema.org"}</script>
 <!-- End Jekyll SEO tag -->
 <link type="application/atom+xml" rel="alternate" href="http://localhost:4000/feed.xml" title="정세아입니다." /><link rel="shortcut icon" type="image/x-icon" href="/logo.png" />
   <link rel="stylesheet" href="/assets/css/main.css" />
 </head><body a="auto">
+    <div class="lang-switcher">
+      <span id="btn-ko" class="lang-btn" onclick="switchLang('ko')">KO</span>
+      <span class="lang-sep">|</span>
+      <span id="btn-en" class="lang-btn" onclick="switchLang('en')">EN</span>
+    </div>
+    <script>
+    (function() {
+      var lang = localStorage.getItem('preferredLang') || 'ko';
+      document.getElementById('btn-' + lang).classList.add('lang-active');
+
+      function applyLangToLists(l) {
+        document.querySelectorAll('.post-list-ko').forEach(function(el) { el.style.display = l === 'ko' ? '' : 'none'; });
+        document.querySelectorAll('.post-list-en').forEach(function(el) { el.style.display = l === 'en' ? '' : 'none'; });
+        document.querySelectorAll('.lang-ko').forEach(function(el) { el.style.display = l === 'ko' ? '' : 'none'; });
+        document.querySelectorAll('.lang-en').forEach(function(el) { el.style.display = l === 'en' ? '' : 'none'; });
+      }
+
+      document.addEventListener('DOMContentLoaded', function() { applyLangToLists(lang); });
+
+      window.switchLang = function(newLang) {
+        localStorage.setItem('preferredLang', newLang);
+        var target = newLang === 'en' ? window.__enUrl : window.__koUrl;
+        if (target) { location.href = target; }
+        else { applyLangToLists(newLang); document.getElementById('btn-ko').classList.toggle('lang-active', newLang === 'ko'); document.getElementById('btn-en').classList.toggle('lang-active', newLang === 'en'); }
+      };
+    })();
+    </script>
     <main class="page-content" aria-label="Content">
       <div class="w">
-        <a href="/">..</a><h1>Archive</h1><ul><li>
-          <span>2022.04.04, 2022년의 14주차</span>
+        <a href="/">..</a><h1>Archive</h1><ul class="post-list-ko"><li>
+          <span class="lang-ko">2026.06.21, 2026년의 24주차</span><span class="lang-en" style="display:none">2026.06.21, Week 24 of 2026</span>
+          <a href="/istio-29-30-routing.html">istio 1.29 → 1.30 breaking change: sidecar proxy service selection</a>
+        </li><li>
+          <span class="lang-ko">2023.12.14, 2023년의 50주차</span><span class="lang-en" style="display:none">2023.12.14, Week 50 of 2023</span>
+          <a href="/public-deploy-at-private-subnet.html">private subnet에 배포된 eks ingress-controller가 public subnet에 loadbalancer 만들게 하기</a>
+        </li><li>
+          <span class="lang-ko">2023.12.13, 2023년의 50주차</span><span class="lang-en" style="display:none">2023.12.13, Week 50 of 2023</span>
+          <a href="/software-product-security.html">소프트웨어 제품을 만들고 운영할 때 보안은 어떤 걸 신경써야 할까?</a>
+        </li><li>
+          <span class="lang-ko">2023.12.12, 2023년의 50주차</span><span class="lang-en" style="display:none">2023.12.12, Week 50 of 2023</span>
+          <a href="/new-cluster-on-same-private-subnet.html">기존 private subnet에 새 클러스터 추가하기</a>
+        </li><li>
+          <span class="lang-ko">2023.12.05, 2023년의 49주차</span><span class="lang-en" style="display:none">2023.12.05, Week 49 of 2023</span>
+          <a href="/package-management.html">python, poetry 환경에서의 package 관리하고 동료 개발자에게 공유하기</a>
+        </li><li>
+          <span class="lang-ko">2023.12.01, 2023년의 48주차</span><span class="lang-en" style="display:none">2023.12.01, Week 48 of 2023</span>
+          <a href="/http-to-https.html">이미 구축한 ingress-nginx 환경에 https 인증서 붙이기</a>
+        </li><li>
+          <span class="lang-ko">2023.11.24, 2023년의 47주차</span><span class="lang-en" style="display:none">2023.11.24, Week 47 of 2023</span>
+          <a href="/add-api-server.html">speedscale로 트래픽 테스트하고 kubernetes system metrics 확인하기</a>
+        </li><li>
+          <span class="lang-ko">2023.11.20, 2023년의 47주차</span><span class="lang-en" style="display:none">2023.11.20, Week 47 of 2023</span>
+          <a href="/ingress-nginx.html">aws eks에서 externaldns와 ingress-nginx 설정 시행착오 정리</a>
+        </li><li>
+          <span class="lang-ko">2023.11.09, 2023년의 45주차</span><span class="lang-en" style="display:none">2023.11.09, Week 45 of 2023</span>
+          <a href="/python-design-pattern.html">singleton-observable pattern combo를 사용해 config값 우아하게 가져오기</a>
+        </li><li>
+          <span class="lang-ko">2023.11.06, 2023년의 45주차</span><span class="lang-en" style="display:none">2023.11.06, Week 45 of 2023</span>
+          <a href="/eks-iam.html">aws eks에서 발생한 iam 설정 시행착오 정리</a>
+        </li><li>
+          <span class="lang-ko">2023.10.01, 2023년의 39주차</span><span class="lang-en" style="display:none">2023.10.01, Week 39 of 2023</span>
+          <a href="/pypiserver.html">pip private repository 만들기</a>
+        </li><li>
+          <span class="lang-ko">2023.09.01, 2023년의 35주차</span><span class="lang-en" style="display:none">2023.09.01, Week 35 of 2023</span>
+          <a href="/cicd-pipeline.html">ops pipeline 시행착오 정리</a>
+        </li><li>
+          <span class="lang-ko">2023.08.29, 2023년의 35주차</span><span class="lang-en" style="display:none">2023.08.29, Week 35 of 2023</span>
+          <a href="/helm-redis.html">aws eks에 redis 환경 구축하기</a>
+        </li><li>
+          <span class="lang-ko">2023.08.16, 2023년의 33주차</span><span class="lang-en" style="display:none">2023.08.16, Week 33 of 2023</span>
+          <a href="/serverles-and-lambda.html">lambda로 postgresql에 crud기능 추가하기</a>
+        </li><li>
+          <span class="lang-ko">2023.08.08, 2023년의 32주차</span><span class="lang-en" style="display:none">2023.08.08, Week 32 of 2023</span>
+          <a href="/docker-compose-to-k8s.html">도커 컴포즈 --> 쿠버네티스 띄우려면 뭘 어떻게 해야 할까?</a>
+        </li><li>
+          <span class="lang-ko">2023.08.04, 2023년의 31주차</span><span class="lang-en" style="display:none">2023.08.04, Week 31 of 2023</span>
+          <a href="/llama2.html">autotraion-advance 패키지로 llama2 finetuning하기</a>
+        </li><li>
+          <span class="lang-ko">2023.07.27, 2023년의 30주차</span><span class="lang-en" style="display:none">2023.07.27, Week 30 of 2023</span>
+          <a href="/kube.html">쿠버네티스 환경에서의 ci/cd를 위해 삽질한 과정</a>
+        </li><li>
+          <span class="lang-ko">2023.07.20, 2023년의 29주차</span><span class="lang-en" style="display:none">2023.07.20, Week 29 of 2023</span>
+          <a href="/do-not-use-root.html">root로 뭘 하려고 하지 말자</a>
+        </li><li>
+          <span class="lang-ko">2023.07.17, 2023년의 29주차</span><span class="lang-en" style="display:none">2023.07.17, Week 29 of 2023</span>
+          <a href="/socket-close.html">socker통신에서 close는 어떤 동작을 할까?</a>
+        </li><li>
+          <span class="lang-ko">2023.07.01, 2023년의 26주차</span><span class="lang-en" style="display:none">2023.07.01, Week 26 of 2023</span>
+          <a href="/aws-linux2.html">aws linux2 기본 개발환경 구축하기(openssl 업데이트, pyenv설치)</a>
+        </li><li>
+          <span class="lang-ko">2023.06.29, 2023년의 26주차</span><span class="lang-en" style="display:none">2023.06.29, Week 26 of 2023</span>
+          <a href="/lawcenter-guide.html">국가법령정보 공동활용 페이지 정보를 빠짐없이 탈탈 털어먹을 꼼수들</a>
+        </li><li>
+          <span class="lang-ko">2023.06.26, 2023년의 26주차</span><span class="lang-en" style="display:none">2023.06.26, Week 26 of 2023</span>
+          <a href="/start-aws-codecommit.html">aws codecommit 시작하기</a>
+        </li><li>
+          <span class="lang-ko">2023.06.19, 2023년의 25주차</span><span class="lang-en" style="display:none">2023.06.19, Week 25 of 2023</span>
+          <a href="/gitea.html">형상관리 체계 만들기 gitea + windows11 + docker</a>
+        </li><li>
+          <span class="lang-ko">2023.06.12, 2023년의 24주차</span><span class="lang-en" style="display:none">2023.06.12, Week 24 of 2023</span>
+          <a href="/text-embedding.html">산업공학 졸업하고 skt쇼핑몰 api 만들다가 갑자기 llm에 입문하게 된 과정</a>
+        </li><li>
+          <span class="lang-ko">2023.06.02, 2023년의 22주차</span><span class="lang-en" style="display:none">2023.06.02, Week 22 of 2023</span>
+          <a href="/nginx-on-a-server.html">aws ec2 한 대에 nginx 설정해서 여러 서비스(fastapi, streamlit) 배포하기</a>
+        </li><li>
+          <span class="lang-ko">2023.04.30, 2023년의 17주차</span><span class="lang-en" style="display:none">2023.04.30, Week 17 of 2023</span>
+          <a href="/clean-architecture.html">clean layer in node.js express server</a>
+        </li><li>
+          <span class="lang-ko">2023.04.18, 2023년의 16주차</span><span class="lang-en" style="display:none">2023.04.18, Week 16 of 2023</span>
+          <a href="/docker-gearman.html">무에서 devops 창조하기 (1)현황대로 도커에서 아키텍처 구성하기 (gearman, zookeeper)</a>
+        </li><li>
+          <span class="lang-ko">2023.04.12, 2023년의 15주차</span><span class="lang-en" style="display:none">2023.04.12, Week 15 of 2023</span>
+          <a href="/docker-network.html">docker container network 설정하면서 만난 에러들</a>
+        </li><li>
+          <span class="lang-ko">2022.12.14, 2022년의 50주차</span><span class="lang-en" style="display:none">2022.12.14, Week 50 of 2022</span>
+          <a href="/http-error-with-business-logic.html">http 에러가 아닌데 httperrorcode를 리턴해도 되나?</a>
+        </li><li>
+          <span class="lang-ko">2022.10.28, 2022년의 43주차</span><span class="lang-en" style="display:none">2022.10.28, Week 43 of 2022</span>
+          <a href="/nodejs-modularization.html">node js 모듈화 어떻게 진행하고 왜 진행할까?</a>
+        </li><li>
+          <span class="lang-ko">2022.07.18, 2022년의 29주차</span><span class="lang-en" style="display:none">2022.07.18, Week 29 of 2022</span>
+          <a href="/logging-and-visualizing.html">초당 1000건 이상의 request 현황을 대쉬보드화 - 부하를 최소화하는 방식으로</a>
+        </li><li>
+          <span class="lang-ko">2022.06.27, 2022년의 26주차</span><span class="lang-en" style="display:none">2022.06.27, Week 26 of 2022</span>
+          <a href="/nodecache.html">key가 없을 때 뭘 리턴할까? node-cache, ioredis</a>
+        </li><li>
+          <span class="lang-ko">2022.05.30, 2022년의 22주차</span><span class="lang-en" style="display:none">2022.05.30, Week 22 of 2022</span>
+          <a href="/webhook.html">웹훅처리 어떻게 해야 잘 했다고 소문이 날까</a>
+        </li><li>
+          <span class="lang-ko">2022.05.25, 2022년의 21주차</span><span class="lang-en" style="display:none">2022.05.25, Week 21 of 2022</span>
+          <a href="/mutex.html">고객이 동시접속하면 터져버리는 서비스 보완하기 with mutex</a>
+        </li><li>
+          <span class="lang-ko">2022.04.25, 2022년의 17주차</span><span class="lang-en" style="display:none">2022.04.25, Week 17 of 2022</span>
+          <a href="/ubuntu-server-set.html">누구나 접근 가능한 서버환경을 아무것도 없는 상태에서부터 구성하기</a>
+        </li><li>
+          <span class="lang-ko">2022.04.04, 2022년의 14주차</span><span class="lang-en" style="display:none">2022.04.04, Week 14 of 2022</span>
           <a href="/code-for-just-in-case.html">방어코드는 어디까지 적용해야 할까?</a>
         </li><li>
-          <span>2022.04.02, 2022년의 13주차</span>
+          <span class="lang-ko">2022.04.02, 2022년의 13주차</span><span class="lang-en" style="display:none">2022.04.02, Week 13 of 2022</span>
           <a href="/what-is-vpn.html">맥에서의 vpn 처리 방법</a>
         </li><li>
-          <span>2022.04.02, 2022년의 13주차</span>
+          <span class="lang-ko">2022.04.02, 2022년의 13주차</span><span class="lang-en" style="display:none">2022.04.02, Week 13 of 2022</span>
           <a href="/test-code-in-nodejs.html">node js 환경에서의 api 테스트 코드 작성 방법</a>
         </li><li>
-          <span>2020.07.09, 2020년의 27주차</span>
+          <span class="lang-ko">2021.10.25, 2021년의 43주차</span><span class="lang-en" style="display:none">2021.10.25, Week 43 of 2021</span>
+          <a href="/request-traffic-test.html">분산 환경에서 express server 트래픽 테스트</a>
+        </li><li>
+          <span class="lang-ko">2020.07.09, 2020년의 27주차</span><span class="lang-en" style="display:none">2020.07.09, Week 27 of 2020</span>
           <a href="/hr-example.html">post example with hr</a>
         </li><li>
-          <span>2020.07.09, 2020년의 27주차</span>
+          <span class="lang-ko">2020.07.09, 2020년의 27주차</span><span class="lang-en" style="display:none">2020.07.09, Week 27 of 2020</span>
           <a href="/post-example-with-headings-and-toc.html">post example with headings and toc</a>
         </li><li>
-          <span>2020.07.08, 2020년의 27주차</span>
+          <span class="lang-ko">2020.07.08, 2020년의 27주차</span><span class="lang-en" style="display:none">2020.07.08, Week 27 of 2020</span>
           <a href="/very-very-very-long-title-and-very-very-very-short-content.html">very very very long title and very very very short content</a>
         </li><li>
-          <span>2020.07.08, 2020년의 27주차</span>
+          <span class="lang-ko">2020.07.08, 2020년의 27주차</span><span class="lang-en" style="display:none">2020.07.08, Week 27 of 2020</span>
           <a href="/language-tests.html">language tests</a>
         </li><li>
-          <span>2020.07.07, 2020년의 27주차</span>
+          <span class="lang-ko">2020.07.07, 2020년의 27주차</span><span class="lang-en" style="display:none">2020.07.07, Week 27 of 2020</span>
           <a href="/overview-post.html">overview post</a>
         </li><li>
-          <span>2020.07.06, 2020년의 27주차</span>
+          <span class="lang-ko">2020.07.06, 2020년의 27주차</span><span class="lang-en" style="display:none">2020.07.06, Week 27 of 2020</span>
           <a href="/strange-post.html">strange post</a>
+        </li></ul><ul class="post-list-en" style="display:none"><li>
+          <span>2023.12.14, Week 50 of 2023</span>
+          <a href="/public-deploy-at-private-subnet-en.html">making an eks ingress controller in a private subnet create a load balancer in a public subnet</a>
+        </li><li>
+          <span>2023.12.12, Week 50 of 2023</span>
+          <a href="/new-cluster-on-same-private-subnet-en.html">adding a new eks cluster to an existing private subnet</a>
+        </li><li>
+          <span>2023.12.05, Week 49 of 2023</span>
+          <a href="/package-management-en.html">managing python packages with poetry and sharing the environment with a teammate</a>
+        </li><li>
+          <span>2023.12.01, Week 48 of 2023</span>
+          <a href="/http-to-https-en.html">adding an https certificate to an existing ingress-nginx setup</a>
+        </li><li>
+          <span>2023.10.01, Week 39 of 2023</span>
+          <a href="/pypiserver-en.html">setting up a private pip repository</a>
+        </li><li>
+          <span>2023.08.04, Week 31 of 2023</span>
+          <a href="/llama2-en.html">fine-tuning llama2 with the autotrain-advanced package</a>
+        </li><li>
+          <span>2023.07.01, Week 26 of 2023</span>
+          <a href="/aws-linux2-en.html">setting up a basic dev environment on aws linux 2 (updating openssl, installing pyenv)</a>
+        </li><li>
+          <span>2023.06.29, Week 26 of 2023</span>
+          <a href="/lawcenter-guide-en.html">tricks for scraping every record from korea's national law information center</a>
+        </li><li>
+          <span>2023.06.26, Week 26 of 2023</span>
+          <a href="/start-aws-codecommit-en.html">getting started with aws codecommit</a>
+        </li><li>
+          <span>2023.06.19, Week 25 of 2023</span>
+          <a href="/gitea-en.html">setting up version control with gitea + windows 11 + docker</a>
+        </li><li>
+          <span>2023.06.12, Week 24 of 2023</span>
+          <a href="/text-embedding-en.html">how an industrial engineering grad making skt shopping apis stumbled into llms</a>
+        </li><li>
+          <span>2023.06.02, Week 22 of 2023</span>
+          <a href="/nginx-on-a-server-en.html">deploying multiple services (fastapi, streamlit) on a single aws ec2 with nginx</a>
+        </li><li>
+          <span>2023.04.12, Week 15 of 2023</span>
+          <a href="/docker-network-en.html">errors i hit while configuring docker container networking</a>
+        </li><li>
+          <span>2022.06.27, Week 26 of 2022</span>
+          <a href="/nodecache-en.html">what gets returned when a key doesn't exist? node-cache vs ioredis</a>
+        </li><li>
+          <span>2022.05.25, Week 21 of 2022</span>
+          <a href="/mutex-en.html">fixing a service that crashes under concurrent users with mutex</a>
+        </li><li>
+          <span>2022.04.02, Week 13 of 2022</span>
+          <a href="/test-code-in-nodejs-en.html">how to write api test code in node.js</a>
+        </li><li>
+          <span>2021.10.25, Week 43 of 2021</span>
+          <a href="/request-traffic-test-en.html">express server traffic testing in a distributed environment</a>
         </li></ul>
       </div>
     </main>
