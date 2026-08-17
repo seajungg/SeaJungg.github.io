@@ -8,13 +8,13 @@ ref: text-embedding
 
 My team lead once said: 40% of job satisfaction comes from salary, 30% from the work itself, and 30% from your colleagues.
 
-None of those 4:3:3 was particularly great for me — until suddenly, that 30% from work got filled by LLM.
+None of those 4:3:3 was particularly great for me. Then suddenly, that 30% from work got filled by LLM.
 
-All thanks to GPT bursting onto the scene. (After studying it, I realized it had been growing steadily all along — it just wasn't visible to me.)
+All thanks to GPT bursting onto the scene. (After studying it, I realized it had been growing steadily all along. I just hadn't been looking.)
 
 # How It Started
 
-"Let's try something with OpenAI" — the CEO's words were passed down through the chain until they reached me, a junior developer. And so one day I built and launched a service using the OpenAI API.
+"Let's try something with OpenAI." The CEO's words were passed down through the chain until they reached me, a junior developer. And so one day I built and launched a service using the OpenAI API.
 
 Data provided: Meta advertising guidelines
 Implementation: Meta Q&A + document crawling → KoBERT embedding → Pinecone upload → Semantic search + basic Prompt Engineering with GPT-3.5
@@ -37,14 +37,14 @@ Recent experiments conducted over the past month (see diagram).
 # Challenges
 
 #### #1
-After studying one thing, I don't gain "1 unit of knowledge" — I discover "10 more things I don't know."
+Studying one thing doesn't give me "1 unit of knowledge." It gives me "10 more things I don't know."
 This probably wouldn't change even if I studied 100 things.
 Out of existential crisis, I took a career aptitude test and a free personality assessment.
 Apparently "developer" is one of my recommended careers. Funny, since "I don't think I'm cut out for dev" has been my go-to line.
 The fact that I'm doing this kind of thing while supposedly busy tells me I'm not actually that busy.
 
 #### #2
-Met lawyers who are just as passionate about this business as the CEO.
+Met lawyers who care about this business as much as the CEO does.
 Signed a cooperation agreement with a law firm.
 Hard to believe someone as peripheral as me was in the room for that.
 

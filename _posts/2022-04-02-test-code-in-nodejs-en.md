@@ -10,7 +10,7 @@ ref: test-code-in-nodejs
 
 ### Background
 - API testing was taking too long.
-- Getting basic I/O alignment right took surprisingly long — a single typo or null-handling issue meant manually filling out 15 required fields in the frontend just to fire one POST request again.
+- Getting basic I/O alignment right took surprisingly long. A single typo or null-handling issue meant manually filling out 15 required fields in the frontend just to fire one POST request again.
 - DB cleanup was excessive. Sometimes it was faster to start from scratch than to clean up. No auto-rollback was implemented.
 
 ### Goals
@@ -20,11 +20,11 @@ ref: test-code-in-nodejs
 
 ### Solution
 - **Mocha**: Node.js unit test framework. Learned about it from a junior intern.
-- **Supertest**: API-level testing on top of Mocha. Spins up an Express server and verifies actual responses. The days of shooting blind requests and digging through logs are over.
+- **Supertest**: API-level testing on top of Mocha. Spins up an Express server and verifies actual responses. Beats firing blind requests and digging through logs.
 
 ### Implementation
 - Used `mocha-steps` with `--require mocha-steps` to test sequential async.waterfall steps within a single API.
-- Used `.should.have.property('body').that.includes.all.keys([...])` to validate response keys — just list the variable names comma-separated inside the array.
+- Used `.should.have.property('body').that.includes.all.keys([...])` to validate response keys. Just list the variable names comma-separated inside the array.
 
 ```js
 describe("database with swagger", function () {
