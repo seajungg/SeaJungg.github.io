@@ -1,0 +1,198 @@
+<!doctype html><html lang="ko"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>사진 콜라주</title><link rel="icon" href="data:,">
+<style>
+body{margin:0;height:100vh;height:100dvh;display:flex;flex-direction:column;background:#1b1b1d;color:#eee;font:14px -apple-system,"Malgun Gothic",sans-serif}
+header{display:flex;gap:8px;align-items:center;padding:10px 14px;flex-wrap:wrap}
+button{font:inherit;color:#eee;background:#38383c;border:0;border-radius:7px;padding:8px 14px;cursor:pointer}
+button:hover{background:#4a4a50}button:disabled{opacity:.4;cursor:default}
+#save{background:#0a6cdb}#msg{color:#aaa;margin-left:6px}
+main{flex:1;min-height:0;display:flex;align-items:center;justify-content:center;padding:0 14px 14px}
+canvas{max-width:100%;max-height:100%;cursor:pointer;touch-action:manipulation;-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}
+body.over{outline:3px solid #0a6cdb;outline-offset:-3px}
+.touch #dir{display:none}
+</style>
+<header><button id="dir">폴더 선택</button><button id="pick">사진 선택</button><button id="mix">다시 섞기</button><button id="reset">초기화</button><button id="shape">세로 9:16</button><button id="save">저장</button><span id="msg"></span></header>
+<main><canvas id="c"></canvas></main>
+<input id="fdir" type="file" webkitdirectory hidden><input id="fpick" type="file" accept="image/*,.heic,.heif" multiple hidden>
+<script>
+const $=id=>document.getElementById(id), cv=$('c'), ctx=cv.getContext('2d')
+const touch=matchMedia('(pointer:coarse)').matches, LONG=touch?2880:3840, SHORT=LONG*9/16, MAXPX=touch?1000:1800
+let W, H, TARGET, photos=[], rects=[], folderName='콜라주', working=false, full=false
+const say=t=>$('msg').textContent=t, rnd=n=>Math.floor(Math.random()*n)
+const busy=b=>{working=b;['dir','pick','shape'].forEach(k=>$(k).disabled=b);['mix','reset','save'].forEach(k=>$(k).disabled=b||!photos.length)}
+function setShape(tall){ W=cv.width=tall?SHORT:LONG; H=cv.height=tall?LONG:SHORT; TARGET=W/H; $('shape').textContent=tall?'가로 16:9':'세로 9:16' }
+document.body.classList.toggle('touch',touch)
+
+// 화면을 가로/세로로 계속 쪼개는 이진 트리. 사진 비율을 그대로 합치므로 자르지 않아도 틈이 없다.
+function build(list){
+  let pool=list.map(p=>({p}))
+  while(pool.length>1){
+    const a=pool.splice(rnd(pool.length),1)[0], b=pool.splice(rnd(pool.length),1)[0]
+    const n={a,b,v:Math.random()<.5}; a.up=b.up=n; pool.push(n)
+  }
+  return pool[0]
+}
+const nodesOf=(n,out=[])=>{out.push(n); if(n.a){nodesOf(n.a,out);nodesOf(n.b,out)} return out}
+function ratio(n){ if(!n.a) return n.r=n.p.r; const a=ratio(n.a), b=ratio(n.b); return n.r=n.v?a+b:a*b/(a+b) }
+function spread(n,area){ // 면적이 목표에서 벗어난 정도
+  if(!n.a){const d=Math.log2(area/n.p.t); return d*d}
+  const f=n.v?n.a.r/n.r:n.r/n.a.r
+  return spread(n.a,area*f)+spread(n.b,area*(1-f))
+}
+function cost(root,count){ const d=Math.log(ratio(root)/TARGET); return spread(root,1)/count+400*d*d }
+const inside=(x,y)=>{for(;y;y=y.up) if(y===x) return true; return false}
+function swap(x,y){
+  const px=x.up, py=y.up, sx=px.a===x, sy=py.a===y
+  sx?px.a=y:px.b=y; sy?py.a=x:py.b=x; x.up=py; y.up=px
+}
+function solve(list){
+  if(list.length==1) return {p:list[0],r:list[0].r}
+  const jit=list.map(p=>p.w*(.75+Math.random()*.7)), sum=jit.reduce((a,b)=>a+b)
+  list.forEach((p,i)=>p.t=jit[i]/sum)
+  let best=null, bestC=Infinity
+  for(let run=0;run<4;run++){
+    const root=build(list), all=nodesOf(root).filter(n=>n!==root), cuts=[root,...all.filter(n=>n.a)]
+    let c=cost(root,list.length); const N=40000
+    for(let i=0;i<N;i++){
+      const T=.5*Math.pow(.002,i/N); let undo
+      if(Math.random()<.3){const n=cuts[rnd(cuts.length)]; n.v=!n.v; undo=()=>n.v=!n.v}
+      else{
+        const x=all[rnd(all.length)], y=all[rnd(all.length)]
+        if(x.up===y.up||inside(x,y)||inside(y,x)) continue
+        swap(x,y); undo=()=>swap(x,y)
+      }
+      const k=cost(root,list.length)
+      if(k<=c||Math.random()<Math.exp((c-k)/T)) c=k; else undo()
+    }
+    if(c<bestC){bestC=c;best=root}
+  }
+  ratio(best)
+  nodesOf(best).forEach(n=>{if(n.a&&Math.random()<.5)[n.a,n.b]=[n.b,n.a]})
+  return best
+}
+function place(n,x0,y0,x1,y1){
+  if(!n.a){rects.push({p:n.p,x:Math.round(x0),y:Math.round(y0),x1:Math.round(x1),y1:Math.round(y1)});return}
+  if(n.v){const m=x0+(x1-x0)*n.a.r/n.r; place(n.a,x0,y0,m,y1); place(n.b,m,y0,x1,y1)}
+  else{const m=y0+(y1-y0)*n.r/n.a.r; place(n.a,x0,y0,x1,m); place(n.b,x0,m,x1,y1)}
+}
+function draw(){
+  ctx.clearRect(0,0,W,H); ctx.imageSmoothingQuality='high'
+  for(const {p,x,y,x1,y1} of rects){
+    const w=x1-x,h=y1-y,s=Math.max(w/p.img.width,h/p.img.height),sw=w/s,sh=h/s
+    ctx.drawImage(p.img,(p.img.width-sw)/2,(p.img.height-sh)/2,sw,sh,x,y,w,h)
+  }
+}
+async function mix(){
+  const list=photos.filter(p=>!p.off); rects=[]
+  if(!list.length){draw();say('남은 사진이 없어요. 초기화를 누르세요');$('save').disabled=true;return}
+  busy(true); say('배치 중…'); await new Promise(r=>setTimeout(r,30))
+  const root=solve(list), d=root.r/TARGET
+  // 비율이 2% 이내로 맞으면 꽉 채우고, 아니면 남는 곳은 투명
+  let w=W,h=H; full=Math.abs(d-1)<=.02; if(!full){ if(d>1) h=W/root.r; else w=H*root.r }
+  place(root,(W-w)/2,(H-h)/2,(W+w)/2,(H+h)/2); draw(); busy(false)
+  say(`${list.length}장 · ${touch?'탭: 크게/원래대로 · 길게 누르기: 빼기':'클릭: 크게/원래대로 · Shift+클릭: 빼기'}`)
+}
+// 사진은 이 기기 안에서만 읽는다. 읽자마자 줄여서 메모리를 아낀다.
+async function shrink(blob){
+  const url=URL.createObjectURL(blob)
+  try{
+    const im=new Image(); im.src=url; await im.decode()
+    const s=Math.min(1,MAXPX/Math.max(im.naturalWidth,im.naturalHeight)), c=document.createElement('canvas')
+    c.width=Math.round(im.naturalWidth*s); c.height=Math.round(im.naturalHeight*s)
+    const g=c.getContext('2d'); g.imageSmoothingQuality='high'; g.drawImage(im,0,0,c.width,c.height); return c
+  }finally{URL.revokeObjectURL(url)}
+}
+// 브라우저가 HEIC를 못 열 때만 변환기를 내려받아 여러 워커에서 나눠 돌린다
+const JOBS=touch?2:Math.max(2,Math.min(6,(navigator.hardwareConcurrency||4)-2))
+const idle=[]
+const workerSrc=`importScripts(${JSON.stringify(new URL('heic-to.js',location.href).href)})
+onmessage=async e=>{try{
+  const b=await HeicTo({blob:e.data.file,type:'bitmap'}), s=Math.min(1,e.data.max/Math.max(b.width,b.height))
+  const c=new OffscreenCanvas(Math.round(b.width*s),Math.round(b.height*s)), g=c.getContext('2d')
+  g.imageSmoothingQuality='high'; g.drawImage(b,0,0,c.width,c.height); b.close()
+  const out=c.transferToImageBitmap(); postMessage({out},[out])
+}catch(err){postMessage({error:String(err)})}}`
+function heic(file){
+  const w=idle.pop()||new Worker(URL.createObjectURL(new Blob([workerSrc],{type:'text/javascript'})))
+  return new Promise((ok,no)=>{
+    w.onmessage=e=>{idle.push(w); e.data.out?ok(e.data.out):no(new Error(e.data.error))}
+    w.onerror=()=>{w.terminate();no(new Error('HEIC 변환 실패'))}
+    w.postMessage({file,max:MAXPX})
+  })
+}
+async function read(file){
+  try{return await shrink(file)}
+  catch(e){
+    if(!/\.hei[cf]$/i.test(file.name)&&!/hei[cf]/.test(file.type)) throw e
+    return heic(file)
+  }
+}
+async function load(files){
+  files=[...files].filter(f=>!f.name.startsWith('.')&&(/^image\//.test(f.type)||/\.(jpe?g|png|hei[cf]|webp)$/i.test(f.name))).sort((a,b)=>a.name.localeCompare(b.name))
+  if(working) return
+  if(!files.length){say('사진이 없어요');return}
+  photos=[]; rects=[]; draw(); busy(true)
+  const failed=[], cols=Math.ceil(Math.sqrt(files.length*TARGET)), cw=W/cols, ch=Math.min(cw,H/Math.ceil(files.length/cols))
+  const got=[]; let next=0, done=0
+  say(`0/${files.length}장 읽는 중…`)
+  await Promise.all(Array.from({length:JOBS},async()=>{
+    while(next<files.length){
+      const i=next++, f=files[i]
+      try{
+        const img=await read(f); got[i]={img,name:f.name,r:img.width/img.height,w:1}
+        const s=Math.min(cw/img.width,ch/img.height); ctx.drawImage(img,i%cols*cw,Math.floor(i/cols)*ch,img.width*s,img.height*s)
+      }catch(e){console.warn(f.name,e);failed.push(f.name)}
+      say(`${++done}/${files.length}장 읽는 중…`)
+    }
+  }))
+  idle.splice(0).forEach(w=>w.terminate())
+  photos=got.filter(Boolean)
+  if(photos.length) await mix(); else {busy(false);say('')}
+  if(failed.length) say($('msg').textContent+` · 못 읽은 파일: ${failed.join(', ')}`)
+}
+async function save(){
+  // 폰은 용량을 줄이려고 JPG. 투명한 곳이 있으면 PNG
+  const type=touch&&full?'image/jpeg':'image/png'
+  const blob=await new Promise(r=>cv.toBlob(r,type,.92)); if(!blob) throw new Error('이미지를 만들지 못했어요')
+  const file=new File([blob],`${folderName}_콜라주.${type=='image/png'?'png':'jpg'}`,{type})
+  if(touch&&navigator.canShare&&navigator.canShare({files:[file]})){
+    try{await navigator.share({files:[file]});return}catch(e){if(e.name=='AbortError')return}
+  }
+  const a=document.createElement('a'); a.href=URL.createObjectURL(blob); a.download=file.name; a.click(); setTimeout(()=>URL.revokeObjectURL(a.href),60000); say('저장됨: '+file.name)
+}
+const oops=e=>{busy(false);say('오류: '+e.message)}
+$('dir').onclick=()=>$('fdir').click(); $('pick').onclick=()=>$('fpick').click()
+$('fdir').onchange=e=>{const fs=[...e.target.files]; if(fs.length) folderName=fs[0].webkitRelativePath.split('/')[0]||'사진'; e.target.value=''; load(fs).catch(oops)}
+$('fpick').onchange=e=>{const fs=[...e.target.files]; e.target.value=''; if(fs.length){folderName='사진'; load(fs).catch(oops)}}
+$('mix').onclick=()=>mix().catch(oops)
+$('reset').onclick=()=>{photos.forEach(p=>{p.w=1;p.off=false}); mix().catch(oops)}
+$('shape').onclick=()=>{setShape(W>H); if(photos.length) mix().catch(oops)}
+$('save').onclick=()=>save().catch(oops)
+function tap(e,drop){
+  if(working) return
+  const b=cv.getBoundingClientRect(), x=(e.clientX-b.left)*W/b.width, y=(e.clientY-b.top)*H/b.height
+  const hit=rects.find(r=>x>=r.x&&x<r.x1&&y>=r.y&&y<r.y1); if(!hit) return
+  if(drop) hit.p.off=true; else hit.p.w=hit.p.w>1?1:3.5
+  mix().catch(oops)
+}
+let timer, held=false
+cv.onpointerdown=e=>{held=false; if(e.pointerType=='touch') timer=setTimeout(()=>{held=true;tap(e,true)},550)}
+cv.onpointerup=cv.onpointercancel=cv.onpointerleave=()=>clearTimeout(timer)
+cv.oncontextmenu=e=>{if(touch)e.preventDefault()}
+cv.onclick=e=>{if(held){held=false;return} tap(e,e.shiftKey)}
+async function walk(entry){
+  if(entry.isFile) return [await new Promise((ok,no)=>entry.file(ok,no))]
+  const rd=entry.createReader(), out=[]
+  for(;;){const part=await new Promise((ok,no)=>rd.readEntries(ok,no)); if(!part.length) break; for(const x of part) out.push(...await walk(x))}
+  return out
+}
+addEventListener('dragover',e=>{e.preventDefault();document.body.classList.add('over')})
+addEventListener('dragleave',()=>document.body.classList.remove('over'))
+addEventListener('drop',async e=>{
+  e.preventDefault(); document.body.classList.remove('over'); if(working) return
+  const es=[...e.dataTransfer.items].map(i=>i.webkitGetAsEntry&&i.webkitGetAsEntry()).filter(Boolean)
+  if(!es.length) return
+  folderName=es[0].isDirectory?es[0].name:'사진'
+  try{const fs=[]; for(const x of es) fs.push(...await walk(x)); await load(fs)}catch(err){oops(err)}
+})
+setShape(touch); busy(false); say(touch?'사진을 고르세요. 사진은 이 기기 밖으로 안 나가요':'폴더를 고르거나 끌어다 놓으세요. 사진은 이 기기 밖으로 안 나가요')
+</script></html>
